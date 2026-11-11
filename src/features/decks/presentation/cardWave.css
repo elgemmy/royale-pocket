@@ -1,0 +1,6 @@
+/* The hop each tile does after "Copy to game". CardTile applies it, staggered by the slot's --i. */
+@keyframes card-wave {
+  40% {
+    transform: translateY(-10px);
+  }
+}
