@@ -1,1 +1,4 @@
-@import 'tailwindcss';
+/* Only src is scanned for class names, so the archived prototype in docs/ never leaks utilities in. */
+@import 'tailwindcss' source(none);
+@source '../../';
+@import '../../design-system/styles/index.css';

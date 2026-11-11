@@ -1,0 +1,71 @@
+/*
+  The mobile layer. Everything that makes the app behave on phones lives here, once, for every page:
+  features never patch these per component. JavaScript counterparts are in src/design-system/responsive.
+*/
+
+@layer base {
+  html {
+    /* Phones must not inflate text on rotation; the type scale is already fluid. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Taps get the focus ring and pressed states instead of the grey flash. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100svh;
+    /* Nothing may widen the page sideways; decorative scenery is allowed to overflow its section. */
+    overflow-x: clip;
+  }
+
+  /* No double-tap zoom delay on controls. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* iOS zooms into fields with text smaller than 16px. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  [id] {
+    /* In-page links land below the safe area instead of under a notch. */
+    scroll-margin-top: calc(var(--spacing-safe-top) + 1rem);
+  }
+}
+
+/* Page width: centered, capped, with the safe-area-aware gutter. Use the Container primitive. */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Fingers need 44px. Applied to every interactive primitive, so features get it for free. */
+@utility tap-target {
+  @media (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/*
+  Hover: Tailwind's hover: variant already applies only on devices that can hover, so a tap never leaves
+  a control stuck in its hover state. Use hover: freely; do not write raw :hover rules.
+*/

@@ -1,0 +1,65 @@
+/*
+  Global motion rules. Animations are opt-in through motion-safe: utilities or the rules below, and
+  everything is switched off when the visitor asks for reduced motion.
+*/
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+
+  /*
+    Scroll reveals, driven by the Reveal primitive. It sets data-revealed="false" only on elements that
+    start below the fold, so content is visible by default and never depends on the script running.
+  */
+  [data-reveal='item'],
+  [data-reveal='group'] > * {
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.7s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  [data-reveal='item'][data-revealed='false'],
+  [data-reveal='group'][data-revealed='false'] > * {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  /* Children dealt one by one, like cards onto a table. Children set --i themselves. */
+  [data-reveal='deal'] > * {
+    transition:
+      opacity 0.35s ease-out,
+      transform 0.6s var(--ease-spring);
+    transition-delay: calc(140ms + var(--i, 0) * 55ms);
+  }
+
+  [data-reveal='deal'][data-revealed='false'] > * {
+    opacity: 0;
+    transform: translateY(28px) rotate(calc((var(--i, 0) - 3.5) * 2deg)) scale(0.92);
+  }
+
+  /* A focused control is never left hidden behind a pending reveal. */
+  [data-revealed='false']:focus-within,
+  [data-revealed='false'] > :focus-within {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
