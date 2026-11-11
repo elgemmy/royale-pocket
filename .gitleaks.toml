@@ -1,0 +1,7 @@
+# Gitleaks config: the default rules, plus one allowance for a known false positive.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Kip's rig encodes bone weights with this 64-character alphabet; it is not a key."
+regexes = ['''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_''']

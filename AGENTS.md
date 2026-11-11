@@ -34,8 +34,17 @@ npm run format       # Prettier (also sorts Tailwind classes)
 - Phone behaviour (tap targets, safe areas, no sideways scroll, no input zoom) is handled globally in `src/design-system/styles/viewport.css`. Fix gaps there, not per component.
 - Check every UI change at 360px wide as well as desktop, in both themes.
 
+## Security
+
+- No secrets in the repo, ever. Local values go in `.env.local` (git-ignored); document new variables in `.env.example`.
+- Every `VITE_*` variable ships in the public bundle. Anything secret belongs on a server, not in the frontend.
+- Pencil `.pen` files carry an account-linked token and are git-ignored everywhere; commit their PNG exports instead.
+- `dangerouslySetInnerHTML` is only for bundled, trusted assets (Kip's SVG art). Never pass user or network data to it.
+- CI runs a gitleaks scan over the full history on every push and pull request, and `npm audit` on production dependencies.
+- Pin GitHub Actions to commit SHAs. Dependency versions are exact; `overrides` in package.json patches a vulnerable transitive package until upstream catches up.
+
 ## Commits
 
 - Small, focused commits. The message says why the change is needed; the diff already shows what changed.
 - `npm run check` passes before each commit.
-- Never commit `docs/design/pencil/*.pen` (it carries an account-linked token) or anything from `.env`.
+- Never commit `.pen` files or `.env` files; both are git-ignored.

@@ -3,15 +3,24 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+.vite/
 
 # Local env files hold secrets; commit only .env.example
 .env
 .env.*
 !.env.example
+*.local
 
-# The Pencil source carries an account-linked file token, so it stays local.
-# Its exports and referenced images are committed under docs/design/.
-docs/design/pencil/*.pen
+# Keys, certificates and registry credentials never belong in the repo.
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Pencil sources carry an account-linked file token, so every copy stays local.
+# Their exports and referenced images are committed under docs/design/.
+*.pen
 
 # Editors and OS
 .DS_Store
