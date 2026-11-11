@@ -10,8 +10,8 @@ export default mergeConfig(
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}'],
       restoreMocks: true,
-      // CSS is stubbed in tests, except the token sheet, which tokens.test.ts reads as text.
-      css: { include: [/tokens\.css/] },
+      // CSS is stubbed in tests, except where a test reads a stylesheet as text (?raw).
+      css: { include: [/\.css\?raw/] },
     },
   }),
 );
