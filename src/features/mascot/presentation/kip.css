@@ -1,0 +1,221 @@
+/*
+  Kip's drawing and his animations. Layout lives in utilities on KipStage; these rules reach inside the
+  injected SVG and drive the classes and properties the engine sets (is-hopping, is-blinking,
+  is-blinking-twice, is-sparkling, --open). Without the engine he simply stands still.
+*/
+
+.kip__art,
+.kip__crown {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+}
+
+.kip__crown-move {
+  position: absolute;
+  inset: 0;
+}
+
+.kip__crown-move,
+.kip__crown {
+  transform-origin: 46.4% 7.8%;
+  pointer-events: none;
+}
+
+.kip .k-line {
+  fill: var(--color-kip-line);
+}
+
+.kip .eye,
+.kip .eye__lid,
+.kip .sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Lids close along the eye's own tilt. --open is 1 at rest; the engine lowers it during some gestures. */
+.kip .eye__lid {
+  transform: rotate(var(--tilt)) scaleY(var(--open, 1)) rotate(calc(var(--tilt) * -1));
+}
+
+.kip .sparkle {
+  fill: var(--color-kip-crown);
+  stroke: var(--color-kip-line);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The greeting arrives with the hero, in plain CSS, so it never waits for the script. */
+  .kip--greeting {
+    animation: kip-enter 0.9s var(--ease-spring) 0.2s both;
+  }
+
+  .kip-stage--greeting .kip-glow {
+    animation: kip-fade-in 0.9s ease-out 0.25s both;
+  }
+
+  /* Idle float. The shadow tightens as he rises. */
+  .kip-stage--greeting .kip-shadow {
+    animation:
+      kip-fade-in 0.9s ease-out 0.25s both,
+      kip-shadow-breathe 4.8s ease-in-out infinite;
+  }
+
+  .kip-stage--champion .kip-shadow {
+    animation: kip-shadow-breathe 5.6s ease-in-out infinite;
+  }
+
+  .kip__idle {
+    animation: kip-float 4.8s ease-in-out infinite;
+  }
+
+  .kip--champion .kip__idle {
+    animation-duration: 5.6s;
+  }
+
+  .kip__crown {
+    animation: kip-crown-float 3.7s ease-in-out infinite;
+  }
+
+  .kip__hop.is-hopping {
+    animation: kip-hop 0.62s var(--ease-out);
+  }
+
+  .kip.is-blinking .eye__lid {
+    animation: kip-blink 0.24s ease-in-out;
+  }
+
+  .kip.is-blinking-twice .eye__lid {
+    animation: kip-blink-twice 0.52s ease-in-out;
+  }
+
+  .kip.is-sparkling .sparkle {
+    animation: kip-sparkle 0.95s var(--ease-out) both;
+  }
+
+  .kip.is-sparkling .sparkle:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  .kip.is-sparkling .sparkle:nth-child(3) {
+    animation-delay: 0.34s;
+  }
+
+  /* The champion strides in from the left. useReveal sets data-revealed only when he starts below the fold. */
+  .kip-stage--champion .kip {
+    transition:
+      opacity 0.45s ease-out,
+      transform 0.95s var(--ease-spring);
+  }
+
+  .kip-stage--champion .kip-glow,
+  .kip-stage--champion .kip-shadow {
+    transition: opacity 0.9s ease-out 0.1s;
+  }
+
+  .kip-stage--champion[data-revealed='false'] .kip {
+    opacity: 0;
+    transform: translate3d(-14%, 6%, 0) rotate(-9deg) scale(0.9);
+  }
+
+  .kip-stage--champion[data-revealed='false'] .kip-glow,
+  .kip-stage--champion[data-revealed='false'] .kip-shadow {
+    opacity: 0;
+  }
+}
+
+@keyframes kip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9%) scale(0.93);
+  }
+}
+
+@keyframes kip-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kip-float {
+  50% {
+    transform: translateY(-1.5%) rotate(-0.5deg);
+  }
+}
+
+@keyframes kip-crown-float {
+  50% {
+    transform: translateY(-1.1%) rotate(3deg);
+  }
+}
+
+@keyframes kip-shadow-breathe {
+  50% {
+    transform: scale(0.93);
+  }
+}
+
+@keyframes kip-hop {
+  18% {
+    transform: scale(1.06, 0.92);
+  }
+
+  46% {
+    transform: translateY(-7%) scale(0.96, 1.05);
+  }
+
+  74% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@keyframes kip-blink {
+  45%,
+  55% {
+    transform: rotate(var(--tilt)) scaleY(0.08) rotate(calc(var(--tilt) * -1));
+  }
+}
+
+@keyframes kip-blink-twice {
+  20%,
+  26% {
+    transform: rotate(var(--tilt)) scaleY(0.08) rotate(calc(var(--tilt) * -1));
+  }
+
+  48% {
+    transform: rotate(var(--tilt)) scaleY(1) rotate(calc(var(--tilt) * -1));
+  }
+
+  70%,
+  76% {
+    transform: rotate(var(--tilt)) scaleY(0.08) rotate(calc(var(--tilt) * -1));
+  }
+}
+
+@keyframes kip-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1.15) rotate(0deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1) rotate(12deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+}
