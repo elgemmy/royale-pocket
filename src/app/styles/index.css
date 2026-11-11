@@ -2,3 +2,10 @@
 @import 'tailwindcss' source(none);
 @source '../../';
 @import '../../design-system/styles/index.css';
+
+/* The app root is a column, so the footer sits at the bottom of short pages. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}

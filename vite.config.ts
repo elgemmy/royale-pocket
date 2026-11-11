@@ -11,6 +11,22 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        /*
+          Long-lived chunks: the framework and Kip's artwork change far less often than the app code,
+          so splitting them out lets returning visitors keep them cached across deploys.
+        */
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: 'kip-art', test: /src[\\/]features[\\/]mascot[\\/]data[\\/]art[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
