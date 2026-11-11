@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local env files hold secrets; commit only .env.example
+.env
+.env.*
+!.env.example
+
+# The Pencil source carries an account-linked file token, so it stays local.
+# Its exports and referenced images are committed under docs/design/.
+docs/design/pencil/*.pen
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
