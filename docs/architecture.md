@@ -1,0 +1,75 @@
+# Frontend architecture
+
+Royale Pocket is a Vite + React 19 + TypeScript single-page app, styled with Tailwind CSS v4 on top of the project's own design tokens and routed with React Router. This page explains how the code is organised and why. The rules here are enforced by ESLint (`eslint.config.js`) and tests wherever possible, so a mistake shows up in `npm run lint` or `npm test`, not in review.
+
+## Folders
+
+```
+src/
+  main.tsx            Entry: mounts <App/>, imports the global stylesheet.
+  app/                The shell: providers, router, layout (header, footer), app-level pages.
+  design-system/      Tokens, global styles, the mobile layer, primitives. No product knowledge.
+  features/<name>/    One folder per product capability, split into layers (below).
+  shared/             Framework-agnostic helpers and config used everywhere (cn, routes).
+  test/               Test setup and repo-wide guard tests.
+```
+
+## Features and layers
+
+A feature is a product capability with a name a user would recognise: `mascot` (Kip), `decks`, `sharing`, `landing`. Each feature is split into layers with one job each:
+
+| Layer           | Holds                                                                      | May import                                                                    |
+| --------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `domain/`       | Types, rules and pure functions. No React, no DOM, no I/O.                 | `shared`                                                                      |
+| `data/`         | Where data comes from: fixtures, API clients, browser APIs, static assets. | its own `domain`, `shared`                                                    |
+| `application/`  | Use cases and hooks that combine domain and data; imperative engines.      | its own `domain` and `data`, `design-system`, `shared`                        |
+| `presentation/` | Components and feature CSS.                                                | its own layers, `design-system`, `shared`, and other features' public `index` |
+| `index.ts`      | The public API. The only file other code may import from a feature.        | its own layers                                                                |
+
+Layers are optional: a feature only creates the ones it needs (`landing` has only `data` and `presentation`). The app shell may import `design-system`, `shared` and any feature's `index.ts`. `design-system` may import only itself and `shared`; `shared` only itself.
+
+Why: the domain stays testable without a browser, data sources can be swapped (a real API instead of `getShowcaseDeck`) without touching components, and features cannot reach into each other's internals, so each one can be rewritten on its own.
+
+Features in this repo:
+
+| Feature   | Public API                                                       | Notes                                                                                                                 |
+| --------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `mascot`  | `KipStage`, `KipHandle`, `KipPose`, `KipGesture`, `KipMotion`    | Kip's art and rig. The engine bends the SVG paths each frame outside React; see the feature's `domain` for the maths. |
+| `decks`   | `Deck`, `Card`, `getShowcaseDeck`, `DeckTicket`, elixir helpers  | The deck model and its ticket view.                                                                                   |
+| `sharing` | `getDeckShareUrl`, `CopyLinkButton`, `ShareLinkField`, URL utils | Deck links and the clipboard. Knows nothing about decks beyond a slug.                                                |
+| `landing` | `LandingPage`                                                    | Composes the other features into the marketing page.                                                                  |
+
+## Imports
+
+- Across folders, always import through the `@/` alias (`@/features/decks`, `@/design-system`). `../` imports are a lint error, so every cross-folder dependency is visible in the import path and checkable.
+- From outside a feature, import only its index: `@/features/decks`, never `@/features/decks/presentation/DeckTicket`.
+- From outside the design system, import only `@/design-system`. Inside it, import the specific file to avoid cycles.
+
+## Design tokens and the design system
+
+`src/design-system/tokens/tokens.css` is the only place colors, type, radii, spacing names, breakpoints and easings are defined. They are Tailwind v4 `@theme` variables, so each one is both a CSS variable (`var(--color-panel)`) and a utility (`bg-panel`). Tailwind's own palette, type scale, radii, easings and breakpoints are cleared, so off-brand classes like `bg-blue-500` or `rounded-xl` do not exist. The light theme overrides the same variable names under `<html data-theme="light">`, so components never branch on the theme.
+
+The reasons behind the values are in [`design/identity.md`](design/identity.md). The few values JavaScript needs are mirrored in `tokens/index.ts`, and `tokens.test.ts` fails if the two drift. `src/test/identity.test.ts` fails if a raw color appears anywhere outside the token sheet (Kip's SVG art excepted).
+
+Build UI from the primitives in `@/design-system` (`Button`, `ButtonLink`, `buttonStyles`, `ActionButton`, `IconButton`, `Icon`, `Container`, `SectionTitle`, `Tag`, `Reveal`, `ThemeToggle`, …). Add a primitive when two features need the same piece; keep one-off layout in the feature.
+
+## Mobile first
+
+Every layout starts from a phone and grows:
+
+- Breakpoints are min-width only: `sm` 480, `md` 700, `lg` 900, `xl` 1100, `2xl` 1440 (px). Unprefixed classes are the phone layout; `md:` and up add to it. Avoid `max-*:` variants except to hide something on phones.
+- The mobile layer is global and lives in `design-system/styles/viewport.css`, applied once for every page: no text inflation, no sideways scrolling, no double-tap zoom delay, no iOS zoom on inputs, safe-area-aware page gutters (`px-gutter`, `page-container`, `pt-safe-top`, `pb-safe-bottom`) and the `tap-target` utility (44px minimum on touch screens), which every interactive primitive already uses. Features do not patch mobile behaviour themselves; if something is missing, add it to that layer.
+- `hover:` only applies on devices that can hover (Tailwind v4 default), so taps never leave a hover state stuck. Do not write raw `:hover` rules.
+- When behaviour, not just looks, depends on the screen, use `useBreakpointUp`, `useCanHover` or `useReducedMotion` from `@/design-system` instead of reading `window.innerWidth`.
+
+## Motion
+
+Animations use the token easings and are opt-in: `motion-safe:` utilities, the `Reveal` primitive, or feature CSS inside `@media (prefers-reduced-motion: no-preference)`. `design-system/styles/motion.css` turns everything off for visitors who ask for reduced motion. Content is visible by default; reveals only hide what starts below the fold, so nothing depends on JavaScript running to be seen.
+
+## Routing
+
+Routes are declared in `src/app/router.tsx`; path strings live in `src/shared/config/routes.ts` and every link uses those constants. Pages that are designed but not built yet route to a "coming soon" page rather than a dead link. The landing page is bundled eagerly because it is the entry point; lazy-load later pages with `route.lazy`.
+
+## Testing
+
+Vitest with Testing Library on jsdom. Tests sit next to the code (`*.test.ts(x)`). Domain logic gets unit tests; components get behaviour tests through their accessible roles and names. Run everything with `npm run check` (types, lint, formatting, tests, build).
