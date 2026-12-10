@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Button, Container } from '@/design-system';
 import { useStrip } from '@/features/strip/application/useStrip';
 import { incomingQuery } from '@/features/strip/domain/strip';
+import { INVITATION_LIMIT, invitationLine, withInvitation } from '@/features/strip/domain/invitation';
 import { DeckLineup } from '@/features/strip/presentation/DeckLineup';
 import { StripMessage } from '@/features/strip/presentation/StripMessage';
 import { ShareLinkField } from '@/features/sharing';
@@ -12,6 +14,7 @@ import { playPath } from '@/shared/config/routes';
 export function ShareDeckPage() {
   const { slug } = useParams();
   const strip = useStrip();
+  const [line, setLine] = useState('');
   const deck = strip.all.find((saved) => saved.slug === slug);
 
   if (!deck) {
@@ -21,9 +24,12 @@ export function ShareDeckPage() {
   }
 
   const recipientPath = playPath(
-    incomingQuery(
-      deck.name,
-      deck.cards.map((card) => card.id),
+    withInvitation(
+      incomingQuery(
+        deck.name,
+        deck.cards.map((card) => card.id),
+      ),
+      line,
     ),
   );
   const url = `${window.location.origin}${recipientPath}`;
@@ -40,7 +46,28 @@ export function ShareDeckPage() {
       </div>
       <div className="rounded-card border border-line bg-panel p-5 md:rounded-panel md:p-9">
         <DeckLineup name={deck.name} cards={deck.cards} level={2} />
+        {invitationLine(line) && (
+          <p className="mt-4 border-t border-line pt-4 text-body-lg text-ink-soft">
+            “{invitationLine(line)}”
+          </p>
+        )}
       </div>
+      <label className="flex flex-col gap-2 text-label">
+        Gift or dare line (optional)
+        <input
+          value={line}
+          onChange={(event) => {
+            setLine(event.target.value);
+          }}
+          maxLength={INVITATION_LIMIT}
+          placeholder="For your first ladder push"
+          className="min-h-12 w-full rounded-tile border border-line bg-panel px-4 py-3 text-body text-ink"
+        />
+        <span className="text-small text-ink-muted">
+          Send as-is, or add one sentence. Only the deck and this line are shared, never private tactical
+          notes.
+        </span>
+      </label>
       <ShareLinkField url={url} />
       {canShare && (
         <Button

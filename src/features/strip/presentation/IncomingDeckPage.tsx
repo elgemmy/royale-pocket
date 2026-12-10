@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { Button, Container } from '@/design-system';
 import { readIncomingDeck, usePageClock, useStrip } from '@/features/strip/application/useStrip';
 import { gameDeckUrl } from '@/features/strip/domain/strip';
+import { invitationLine } from '@/features/strip/domain/invitation';
 import { DeckLineup } from '@/features/strip/presentation/DeckLineup';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StripMessage } from '@/features/strip/presentation/StripMessage';
@@ -37,6 +38,11 @@ export function IncomingDeckPage() {
     <Container className="flex flex-col gap-5 pt-[calc(var(--spacing-nav)+var(--spacing-safe-top))] pb-60 md:gap-8 md:pb-20">
       <title>{`${incoming.name} · Royale Pocket`}</title>
       <p className="text-label text-ink-muted">A deck sent to you</p>
+      {invitationLine(params.get('line') ?? '') && (
+        <p className="border-l-2 border-accent pl-3 text-body text-ink-soft">
+          “{invitationLine(params.get('line') ?? '')}”
+        </p>
+      )}
       <DeckLineup name={incoming.name} cards={incoming.cards} level={1} />
 
       <ThumbBar>
