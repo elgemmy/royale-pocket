@@ -10,6 +10,11 @@ const glyphs: Partial<Record<string, IconName>> = {
   cannon: 'castle',
   fireball: 'flame',
   'the-log': 'trees',
+  knight: 'shield',
+  archers: 'users',
+  goblins: 'users',
+  zap: 'zap',
+  tesla: 'castle',
 };
 
 export function cardGlyph(cardId: string): IconName {

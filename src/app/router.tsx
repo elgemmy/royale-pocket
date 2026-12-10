@@ -1,10 +1,10 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 
 import { RootLayout } from '@/app/layout/RootLayout';
-import { ComingSoonPage } from '@/app/pages/ComingSoonPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorPage } from '@/app/pages/RouteErrorPage';
 import { LandingPage } from '@/features/landing';
+import { LabPage, ShareLabPage } from '@/features/lab';
 import { routes } from '@/shared/config/routes';
 
 /*
@@ -16,14 +16,17 @@ export const router = createBrowserRouter([
     Component: RootLayout,
     ErrorBoundary: RouteErrorPage,
     children: [
-      { path: routes.home, Component: LandingPage },
+      { path: routes.home, Component: LabPage },
+      { path: routes.play, Component: LabPage },
+      { path: routes.share, Component: ShareLabPage },
+      { path: routes.welcome, Component: LandingPage },
       {
         path: routes.signIn,
-        element: <ComingSoonPage title="Sign in" />,
+        element: <Navigate to={routes.home} replace />,
       },
       {
         path: routes.signUp,
-        element: <ComingSoonPage title="Get started" />,
+        element: <Navigate to={routes.home} replace />,
       },
       { path: '*', Component: NotFoundPage },
     ],
