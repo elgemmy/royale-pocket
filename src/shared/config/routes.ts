@@ -4,9 +4,22 @@
 */
 export const routes = {
   home: '/',
+  play: '/play',
+  share: '/share/:slug',
+  welcome: '/welcome',
   signIn: '/sign-in',
   signUp: '/sign-up',
 } as const;
+
+/** Where a saved deck is sent from. */
+export function sharePath(slug: string): string {
+  return `/share/${encodeURIComponent(slug)}`;
+}
+
+/** Where a shared deck opens, given its query string. */
+export function playPath(query: string): string {
+  return `${routes.play}?${query}`;
+}
 
 /** In-page anchors on the landing page that the site navigation also points to. */
 export const anchors = {
