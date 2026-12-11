@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { Button, Container } from '@/design-system';
+import { Button, Container, Icon } from '@/design-system';
 import { readIncomingDeck, usePageClock, useStrip } from '@/features/strip/application/useStrip';
-import { gameDeckUrl } from '@/features/strip/domain/strip';
 import { invitationLine } from '@/features/strip/domain/invitation';
-import { DeckLineup } from '@/features/strip/presentation/DeckLineup';
+import { gameDeckUrl, sameCards } from '@/features/strip/domain/strip';
+import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StripMessage } from '@/features/strip/presentation/StripMessage';
 import { ThumbBar } from '@/features/strip/presentation/ThumbBar';
 import { CopyLinkButton } from '@/features/sharing';
 
-/** A deck someone sent: the eight cards and one tap to play. No account, nothing to fill in. */
+/**
+ * One deck and one tap to play. It is how a sent deck opens, and also where a saved deck opens from the
+ * home rows; a saved deck can be made Ready here instead of kept again.
+ */
 export function IncomingDeckPage() {
   const [params] = useSearchParams();
   const incoming = useMemo(() => readIncomingDeck(params), [params]);
@@ -19,6 +22,17 @@ export function IncomingDeckPage() {
   const secondsOpen = usePageClock();
   const [handoffAfter, setHandoffAfter] = useState<number | null>(null);
   const [kept, setKept] = useState<{ name: string; existed: boolean } | null>(null);
+  // Decided once on arrival, so keeping a received deck does not turn the page into "your deck".
+  const [ownSlug] = useState(() => {
+    if (!incoming) return undefined;
+    const ids = incoming.cards.map((card) => card.id);
+    return strip.all.find((deck) =>
+      sameCards(
+        deck.cards.map((card) => card.id),
+        ids,
+      ),
+    )?.slug;
+  });
 
   if (!incoming) {
     return (
@@ -28,6 +42,8 @@ export function IncomingDeckPage() {
     );
   }
 
+  const line = invitationLine(params.get('line') ?? '');
+  const isReady = ownSlug !== undefined && strip.ready?.slug === ownSlug;
   const keptMessage = kept
     ? kept.existed
       ? `Already in your decks as ${kept.name}.`
@@ -35,15 +51,27 @@ export function IncomingDeckPage() {
     : null;
 
   return (
-    <Container className="flex flex-col gap-5 pt-[calc(var(--spacing-nav)+var(--spacing-safe-top))] pb-60 md:gap-8 md:pb-20">
+    <Container className="flex flex-col gap-6 pt-[calc(var(--spacing-nav)+var(--spacing-safe-top))] pb-60 md:gap-8 md:pb-24">
       <title>{`${incoming.name} · Royale Pocket`}</title>
-      <p className="text-label text-ink-muted">A deck sent to you</p>
-      {invitationLine(params.get('line') ?? '') && (
-        <p className="border-l-2 border-accent pl-3 text-body text-ink-soft">
-          “{invitationLine(params.get('line') ?? '')}”
-        </p>
-      )}
-      <DeckLineup name={incoming.name} cards={incoming.cards} level={1} />
+      <DeckHero
+        label={
+          ownSlug ? (
+            isReady ? (
+              <>
+                <Icon name="star" className="text-accent" />
+                Ready
+              </>
+            ) : (
+              'Your deck'
+            )
+          ) : (
+            'A deck sent to you'
+          )
+        }
+        line={line}
+        name={incoming.name}
+        cards={incoming.cards}
+      />
 
       <ThumbBar>
         {handoffAfter !== null && (
@@ -66,24 +94,38 @@ export function IncomingDeckPage() {
             label="Play this deck"
             onPlay={() => {
               setHandoffAfter(secondsOpen());
+              if (ownSlug) strip.play(ownSlug);
             }}
             className="flex-1 md:flex-none"
           />
-          <Button
-            variant="subtle"
-            size="lg"
-            disabled={kept !== null}
-            onClick={() => {
-              setKept(
-                strip.keep(
-                  incoming.name,
-                  incoming.cards.map((card) => card.id),
-                ),
-              );
-            }}
-          >
-            {kept ? 'Kept' : 'Keep'}
-          </Button>
+          {ownSlug ? (
+            <Button
+              variant="subtle"
+              size="lg"
+              disabled={isReady}
+              onClick={() => {
+                strip.makeReady(ownSlug);
+              }}
+            >
+              {isReady ? 'Ready' : 'Make ready'}
+            </Button>
+          ) : (
+            <Button
+              variant="subtle"
+              size="lg"
+              disabled={kept !== null}
+              onClick={() => {
+                setKept(
+                  strip.keep(
+                    incoming.name,
+                    incoming.cards.map((card) => card.id),
+                  ),
+                );
+              }}
+            >
+              {kept ? 'Kept' : 'Keep'}
+            </Button>
+          )}
         </div>
       </ThumbBar>
     </Container>

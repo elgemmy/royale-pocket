@@ -65,7 +65,7 @@ describe('IncomingDeckPage', () => {
     expect(screen.getByRole('button', { name: 'Kept' })).toBeDisabled();
   });
 
-  it('recognises a deck that is already saved', async () => {
+  it('recognises a deck that is already saved and offers no second copy', () => {
     const hogCycle = [
       'the-log',
       'fireball',
@@ -78,8 +78,8 @@ describe('IncomingDeckPage', () => {
     ];
     renderAt(`name=Copy&cards=${hogCycle.join(',')}`);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Keep' }));
-    expect(screen.getByText('Already in your decks as 2.6 Hog Cycle.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ready' })).toBeDisabled();
   });
 
   it('explains a broken link instead of guessing', () => {
