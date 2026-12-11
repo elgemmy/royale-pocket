@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Container, Icon } from '@/design-system';
 import { useStrip } from '@/features/strip/application/useStrip';
 import { DeckHero } from '@/features/strip/presentation/DeckHero';
+import { DeckPanel } from '@/features/strip/presentation/DeckPanel';
+import { mutedTextLink } from '@/features/strip/presentation/styles';
 import { DeckRow } from '@/features/strip/presentation/DeckRow';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StorageNotice } from '@/features/strip/presentation/StorageNotice';
@@ -45,17 +47,15 @@ export function StripHomePage() {
               className="w-full md:w-auto md:self-start"
             />
           </ThumbBar>
-          <Link
-            to={sharePath(ready.slug)}
-            className="tap-target self-start py-2 text-label font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
-          >
+          <Link to={sharePath(ready.slug)} className={mutedTextLink}>
             Share this deck
           </Link>
         </div>
       ) : (
-        <section aria-label="Ready" className="rounded-card border border-line bg-panel px-5 py-7">
-          <p className="text-body-lg text-ink-soft">No Ready deck yet. Pick one from All decks below.</p>
-        </section>
+        <DeckPanel label="Ready">
+          <h1 className="font-heading text-title font-medium">No Ready deck yet</h1>
+          <p className="text-body-lg text-ink-soft">Pick one from All decks below.</p>
+        </DeckPanel>
       )}
 
       <section aria-labelledby="recent-title" className="flex flex-col gap-5">
@@ -101,7 +101,7 @@ export function StripHomePage() {
         <ul id={drawerId} hidden={!drawerOpen} className="flex flex-col gap-3 md:grid md:grid-cols-2">
           {strip.all.map((deck) => (
             <li key={deck.slug}>
-              <DeckRow deck={deck} />
+              <DeckRow deck={deck} ready={deck.slug === ready?.slug} />
             </li>
           ))}
         </ul>

@@ -2,7 +2,9 @@
   The launch strip: one Ready deck, a couple of recent choices and everything else in a drawer.
   "Recent" means chosen in this app (played, kept or replaced as Ready), never verified match history.
 */
-export type Rarity = 'common' | 'rare' | 'legendary';
+import { averageElixir, DECK_SIZE, type Rarity } from '@/shared/lib/cards';
+
+export { averageElixir, DECK_SIZE, type Rarity } from '@/shared/lib/cards';
 
 export interface LaunchCard {
   id: string;
@@ -31,16 +33,8 @@ export interface IncomingDeck {
   cards: LaunchCard[];
 }
 
-export const DECK_SIZE = 8;
 const MAX_NAME_LENGTH = 40;
 const GAME_DECK_LINK = 'https://link.clashroyale.com/deck/en?deck=';
-
-/** The mean elixir cost, rounded to one decimal. An empty list averages 0. */
-export function averageElixir(cards: readonly LaunchCard[]): number {
-  if (cards.length === 0) return 0;
-  const total = cards.reduce((sum, card) => sum + card.elixir, 0);
-  return Math.round((total / cards.length) * 10) / 10;
-}
 
 export function formatElixir(cards: readonly LaunchCard[]): string {
   return averageElixir(cards).toFixed(1);

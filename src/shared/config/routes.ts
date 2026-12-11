@@ -5,11 +5,17 @@
 export const routes = {
   home: '/',
   play: '/play',
+  deck: '/deck/:slug',
   share: '/share/:slug',
   welcome: '/welcome',
   signIn: '/sign-in',
   signUp: '/sign-up',
 } as const;
+
+/** Where a saved deck opens on this device. */
+export function deckPath(slug: string): string {
+  return `/deck/${encodeURIComponent(slug)}`;
+}
 
 /** Where a saved deck is sent from. */
 export function sharePath(slug: string): string {

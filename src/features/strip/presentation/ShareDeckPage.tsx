@@ -7,6 +7,7 @@ import { INVITATION_LIMIT, invitationLine, withInvitation } from '@/features/str
 import { incomingQuery } from '@/features/strip/domain/strip';
 import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { StripMessage } from '@/features/strip/presentation/StripMessage';
+import { mutedTextLink } from '@/features/strip/presentation/styles';
 import { ShareLinkField } from '@/features/sharing';
 import { playPath } from '@/shared/config/routes';
 
@@ -89,10 +90,7 @@ export function ShareDeckPage() {
         ) : (
           <ShareLinkField url={url} />
         )}
-        <Link
-          to={recipientPath}
-          className="tap-target self-start py-2 text-label font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
-        >
+        <Link to={recipientPath} className={mutedTextLink}>
           See what they’ll see
         </Link>
         <p className="text-small text-ink-muted">

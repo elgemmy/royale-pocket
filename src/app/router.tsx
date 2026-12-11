@@ -4,7 +4,7 @@ import { RootLayout } from '@/app/layout/RootLayout';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorPage } from '@/app/pages/RouteErrorPage';
 import { LandingPage } from '@/features/landing';
-import { IncomingDeckPage, ShareDeckPage, StripHomePage } from '@/features/strip';
+import { IncomingDeckPage, SavedDeckPage, ShareDeckPage, StripHomePage } from '@/features/strip';
 import { routes } from '@/shared/config/routes';
 
 /*
@@ -18,6 +18,7 @@ export const router = createBrowserRouter([
     children: [
       { path: routes.home, Component: StripHomePage },
       { path: routes.play, Component: IncomingDeckPage },
+      { path: routes.deck, Component: SavedDeckPage },
       { path: routes.share, Component: ShareDeckPage },
       { path: routes.welcome, Component: LandingPage },
       { path: routes.signIn, element: <Navigate to={routes.home} replace /> },

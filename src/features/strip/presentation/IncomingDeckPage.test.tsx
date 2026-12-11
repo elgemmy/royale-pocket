@@ -1,19 +1,34 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AnnouncerProvider } from '@/design-system';
 import { routes } from '@/shared/config/routes';
+import { initialStrip } from '@/features/strip/data/fixtures';
 
 import { IncomingDeckPage } from './IncomingDeckPage';
 
 const lineup = ['hog-rider', 'archers', 'knight', 'ice-spirit', 'skeletons', 'cannon', 'fireball', 'zap'];
+const hogCycle = [
+  'the-log',
+  'fireball',
+  'cannon',
+  'skeletons',
+  'ice-spirit',
+  'ice-golem',
+  'musketeer',
+  'hog-rider',
+];
 
 const renderAt = (query: string) =>
   render(
     <AnnouncerProvider>
       <MemoryRouter initialEntries={[`${routes.play}?${query}`]}>
+        <Link to={`${routes.play}?name=Copy&cards=${hogCycle.join(',')}&line=Try+this`}>
+          Another incoming link
+        </Link>
+        <Link to={`${routes.play}?name=Next&cards=${lineup.join(',')}`}>Next incoming link</Link>
         <Routes>
           <Route path={routes.play} element={<IncomingDeckPage />} />
         </Routes>
@@ -23,7 +38,7 @@ const renderAt = (query: string) =>
 
 // jsdom cannot open tabs; stop the default action after React has seen the click.
 const blockNavigation = (event: Event) => {
-  event.preventDefault();
+  if (event.target instanceof Element && event.target.closest('a[target="_blank"]')) event.preventDefault();
 };
 
 describe('IncomingDeckPage', () => {
@@ -66,20 +81,41 @@ describe('IncomingDeckPage', () => {
   });
 
   it('recognises a deck that is already saved and offers no second copy', () => {
-    const hogCycle = [
-      'the-log',
-      'fireball',
-      'cannon',
-      'skeletons',
-      'ice-spirit',
-      'ice-golem',
-      'musketeer',
-      'hog-rider',
-    ];
-    renderAt(`name=Copy&cards=${hogCycle.join(',')}`);
+    renderAt(`name=Copy&cards=${hogCycle.join(',')}&line=Try+this`);
 
+    expect(screen.getByRole('heading', { level: 1, name: '2.6 Hog Cycle' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Copy' })).not.toBeInTheDocument();
+    expect(screen.getByText(/A deck sent to you/)).toBeInTheDocument();
+    expect(screen.getByText('“Try this”')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ready' })).toBeDisabled();
+  });
+
+  it('shows the saved name and incoming context for an owned deck that is not Ready', () => {
+    window.localStorage.setItem(
+      'royale-pocket.launch-strip.v1',
+      JSON.stringify({ ...initialStrip(), readySlug: 'tesla-hog' }),
+    );
+    renderAt(`name=Copy&cards=${hogCycle.join(',')}&line=A+gift`);
+    expect(screen.getByRole('heading', { name: '2.6 Hog Cycle' })).toBeInTheDocument();
+    expect(screen.getByText('A deck sent to you · Your deck')).toBeInTheDocument();
+    expect(screen.getByText('“A gift”')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make ready' })).toBeEnabled();
+  });
+
+  it('resets owned, kept and handoff state when navigating between incoming links', async () => {
+    renderAt(`name=Friend&cards=${lineup.join(',')}`);
+    await userEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Play this deck' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Another incoming link' }));
+    expect(screen.getByRole('heading', { name: '2.6 Hog Cycle' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ready' })).toBeDisabled();
+    expect(screen.queryByText(/Kept in Recent/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sent to Clash Royale/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Next incoming link' }));
+    expect(screen.getByRole('heading', { name: 'Friend' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make ready' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument();
   });
 
   it('explains a broken link instead of guessing', () => {

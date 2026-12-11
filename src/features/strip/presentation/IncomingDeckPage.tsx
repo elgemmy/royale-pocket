@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { Button, Container, Icon } from '@/design-system';
 import { readIncomingDeck, usePageClock, useStrip } from '@/features/strip/application/useStrip';
@@ -11,19 +11,21 @@ import { StripMessage } from '@/features/strip/presentation/StripMessage';
 import { ThumbBar } from '@/features/strip/presentation/ThumbBar';
 import { CopyLinkButton } from '@/features/sharing';
 
-/**
- * One deck and one tap to play. It is how a sent deck opens, and also where a saved deck opens from the
- * home rows; a saved deck can be made Ready here instead of kept again.
- */
+/** Each received link starts a fresh arrival, including navigation between two /play links. */
 export function IncomingDeckPage() {
+  const location = useLocation();
+  return <IncomingDeckArrival key={location.search} />;
+}
+
+function IncomingDeckArrival() {
   const [params] = useSearchParams();
   const incoming = useMemo(() => readIncomingDeck(params), [params]);
   const strip = useStrip();
   const secondsOpen = usePageClock();
   const [handoffAfter, setHandoffAfter] = useState<number | null>(null);
-  const [kept, setKept] = useState<{ name: string; existed: boolean } | null>(null);
+  const [kept, setKept] = useState<{ name: string } | null>(null);
   // Decided once on arrival, so keeping a received deck does not turn the page into "your deck".
-  const [ownSlug] = useState(() => {
+  const [ownDeck] = useState(() => {
     if (!incoming) return undefined;
     const ids = incoming.cards.map((card) => card.id);
     return strip.all.find((deck) =>
@@ -31,7 +33,7 @@ export function IncomingDeckPage() {
         deck.cards.map((card) => card.id),
         ids,
       ),
-    )?.slug;
+    );
   });
 
   if (!incoming) {
@@ -43,33 +45,34 @@ export function IncomingDeckPage() {
   }
 
   const line = invitationLine(params.get('line') ?? '');
-  const isReady = ownSlug !== undefined && strip.ready?.slug === ownSlug;
+  const savedSlug = ownDeck?.slug;
+  const name = ownDeck?.name ?? incoming.name;
+  const isReady = savedSlug !== undefined && strip.ready?.slug === savedSlug;
   const keptMessage = kept
-    ? kept.existed
-      ? `Already in your decks as ${kept.name}.`
-      : `Kept in Recent.${strip.ready ? ` Your Ready deck is still ${strip.ready.name}.` : ''}`
+    ? `Kept in Recent.${strip.ready ? ` Your Ready deck is still ${strip.ready.name}.` : ''}`
     : null;
 
   return (
     <Container className="flex flex-col gap-6 pt-[calc(var(--spacing-nav)+var(--spacing-safe-top))] pb-60 md:gap-8 md:pb-24">
-      <title>{`${incoming.name} · Royale Pocket`}</title>
+      <title>{`${name} · Royale Pocket`}</title>
       <DeckHero
         label={
-          ownSlug ? (
+          ownDeck ? (
             isReady ? (
               <>
+                A deck sent to you ·
                 <Icon name="star" className="text-accent" />
                 Ready
               </>
             ) : (
-              'Your deck'
+              'A deck sent to you · Your deck'
             )
           ) : (
             'A deck sent to you'
           )
         }
         line={line}
-        name={incoming.name}
+        name={name}
         cards={incoming.cards}
       />
 
@@ -94,17 +97,17 @@ export function IncomingDeckPage() {
             label="Play this deck"
             onPlay={() => {
               setHandoffAfter(secondsOpen());
-              if (ownSlug) strip.play(ownSlug);
+              if (savedSlug) strip.play(savedSlug);
             }}
             className="flex-1 md:flex-none"
           />
-          {ownSlug ? (
+          {savedSlug ? (
             <Button
               variant="subtle"
               size="lg"
               disabled={isReady}
               onClick={() => {
-                strip.makeReady(ownSlug);
+                strip.makeReady(savedSlug);
               }}
             >
               {isReady ? 'Ready' : 'Make ready'}

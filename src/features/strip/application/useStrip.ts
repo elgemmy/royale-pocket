@@ -60,7 +60,7 @@ export function useStrip() {
     keep: (name: string, cardIds: readonly string[]) => {
       const result = keepDeck(state, { name, cardIds }, Date.now());
       commit(result.state);
-      return { name: result.deck.name, existed: result.existed };
+      return { name: result.deck.name };
     },
   };
 }
