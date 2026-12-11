@@ -4,8 +4,6 @@
 */
 import { averageElixir, DECK_SIZE, type Rarity } from '@/shared/lib/cards';
 
-export { averageElixir, DECK_SIZE, type Rarity } from '@/shared/lib/cards';
-
 export interface LaunchCard {
   id: string;
   name: string;
@@ -111,12 +109,6 @@ export function makeReady(state: StripState, slug: string, now: number): StripSt
   return { ...state, readySlug: slug, chosenAt };
 }
 
-export interface KeepResult {
-  state: StripState;
-  deck: SavedDeck;
-  existed: boolean;
-}
-
 /**
  * Keeps a received deck as a recent. It never touches the Ready deck, and a lineup already saved
  * (in any order) is reused instead of duplicated.
@@ -125,9 +117,9 @@ export function keepDeck(
   state: StripState,
   incoming: { name: string; cardIds: readonly string[] },
   now: number,
-): KeepResult {
+): StripState {
   const existing = state.decks.find((deck) => sameCards(deck.cardIds, incoming.cardIds));
-  if (existing) return { state: chooseDeck(state, existing.slug, now), deck: existing, existed: true };
+  if (existing) return chooseDeck(state, existing.slug, now);
   const name = cleanName(incoming.name) || 'Shared deck';
   const deck = {
     slug: slugFor(
@@ -137,11 +129,7 @@ export function keepDeck(
     name,
     cardIds: [...incoming.cardIds],
   };
-  return {
-    state: { ...state, decks: [...state.decks, deck], chosenAt: { ...state.chosenAt, [deck.slug]: now } },
-    deck,
-    existed: false,
-  };
+  return { ...state, decks: [...state.decks, deck], chosenAt: { ...state.chosenAt, [deck.slug]: now } };
 }
 
 /** Validates stored state. Returns null when it cannot be trusted. */

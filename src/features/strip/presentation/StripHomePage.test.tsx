@@ -4,8 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AnnouncerProvider } from '@/design-system';
-import { SavedDeckPage } from '@/features/strip/presentation/SavedDeckPage';
 import { initialStrip } from '@/features/strip/data/fixtures';
+import { saveStrip } from '@/features/strip/data/storage';
+import { SavedDeckPage } from '@/features/strip/presentation/SavedDeckPage';
 import { routes } from '@/shared/config/routes';
 
 import { StripHomePage } from './StripHomePage';
@@ -24,10 +25,14 @@ const renderHome = () =>
 
 const readyName = () =>
   within(screen.getByRole('region', { name: 'Ready' })).getByRole('heading', { level: 1 }).textContent;
-const recentNames = () =>
-  within(screen.getByRole('region', { name: 'Recent' }))
-    .getAllByRole('link')
-    .map((row) => row.firstElementChild?.firstElementChild?.textContent);
+/** Each Recent row, in order, shows exactly these deck names. */
+const expectRecents = (names: string[]) => {
+  const rows = within(screen.getByRole('region', { name: 'Recent' })).getAllByRole('link');
+  expect(rows).toHaveLength(names.length);
+  rows.forEach((row, index) => {
+    expect(within(row).getByText(names[index] ?? '')).toBeInTheDocument();
+  });
+};
 
 // jsdom cannot open the game link; stop the default action after React has seen the click.
 const blockNavigation = (event: Event) => {
@@ -51,7 +56,7 @@ describe('StripHomePage', () => {
       'href',
       'https://link.clashroyale.com/deck/en?deck=26000021;26000014;26000038;26000030;26000010;27000000;28000000;28000011',
     );
-    expect(recentNames()).toEqual(['Hog Knight', 'Tesla Hog']);
+    expectRecents(['Hog Knight', 'Tesla Hog']);
     expect(screen.getByRole('link', { name: /^Tesla Hog,/ })).toHaveAttribute('href', '/deck/tesla-hog');
     expect(
       within(screen.getByRole('region', { name: 'Recent' })).queryByRole('button'),
@@ -71,7 +76,7 @@ describe('StripHomePage', () => {
     unmount();
     renderHome();
     expect(readyName()).toBe('Tesla Hog');
-    expect(recentNames()).toEqual(['2.6 Hog Cycle', 'Hog Knight']);
+    expectRecents(['2.6 Hog Cycle', 'Hog Knight']);
   });
 
   it('keeps every other deck in a closed drawer', async () => {
@@ -88,10 +93,7 @@ describe('StripHomePage', () => {
   });
 
   it('renders a heading and the shared panel when there is no Ready deck', () => {
-    window.localStorage.setItem(
-      'royale-pocket.launch-strip.v1',
-      JSON.stringify({ ...initialStrip(), readySlug: null }),
-    );
+    saveStrip({ ...initialStrip(), readySlug: null });
     renderHome();
     expect(screen.getByRole('heading', { level: 1, name: 'No Ready deck yet' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Ready' })).toBeInTheDocument();

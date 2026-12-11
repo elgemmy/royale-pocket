@@ -58,9 +58,7 @@ export function useStrip() {
       commit(makeReady(state, slug, Date.now()));
     },
     keep: (name: string, cardIds: readonly string[]) => {
-      const result = keepDeck(state, { name, cardIds }, Date.now());
-      commit(result.state);
-      return { name: result.deck.name };
+      commit(keepDeck(state, { name, cardIds }, Date.now()));
     },
   };
 }

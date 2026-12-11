@@ -4,8 +4,9 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AnnouncerProvider } from '@/design-system';
-import { routes } from '@/shared/config/routes';
 import { initialStrip } from '@/features/strip/data/fixtures';
+import { saveStrip } from '@/features/strip/data/storage';
+import { routes } from '@/shared/config/routes';
 
 import { IncomingDeckPage } from './IncomingDeckPage';
 
@@ -29,6 +30,7 @@ const renderAt = (query: string) =>
           Another incoming link
         </Link>
         <Link to={`${routes.play}?name=Next&cards=${lineup.join(',')}`}>Next incoming link</Link>
+        <Link to={`${routes.play}?${query}`}>Same incoming link</Link>
         <Routes>
           <Route path={routes.play} element={<IncomingDeckPage />} />
         </Routes>
@@ -92,10 +94,7 @@ describe('IncomingDeckPage', () => {
   });
 
   it('shows the saved name and incoming context for an owned deck that is not Ready', () => {
-    window.localStorage.setItem(
-      'royale-pocket.launch-strip.v1',
-      JSON.stringify({ ...initialStrip(), readySlug: 'tesla-hog' }),
-    );
+    saveStrip({ ...initialStrip(), readySlug: 'tesla-hog' });
     renderAt(`name=Copy&cards=${hogCycle.join(',')}&line=A+gift`);
     expect(screen.getByRole('heading', { name: '2.6 Hog Cycle' })).toBeInTheDocument();
     expect(screen.getByText('A deck sent to you · Your deck')).toBeInTheDocument();
@@ -116,6 +115,20 @@ describe('IncomingDeckPage', () => {
     expect(screen.getByRole('heading', { name: 'Friend' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Make ready' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Keep' })).not.toBeInTheDocument();
+  });
+
+  it('starts fresh when the identical link is opened again', async () => {
+    renderAt(`name=Friend&cards=${lineup.join(',')}`);
+    await userEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Play this deck' }));
+    expect(screen.getByText(/Kept in Recent/)).toBeInTheDocument();
+    expect(screen.getByText(/Sent to Clash Royale/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Same incoming link' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Friend' })).toBeInTheDocument();
+    expect(screen.queryByText(/Kept in Recent/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sent to Clash Royale/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make ready' })).toBeEnabled();
   });
 
   it('explains a broken link instead of guessing', () => {

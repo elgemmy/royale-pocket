@@ -9,8 +9,8 @@ interface PlayLinkProps {
 }
 
 /**
- * Hands the deck to Clash Royale through Supercell's copy-deck link. It opens in a new tab so this page,
- * and its fallback, stay put when the game does not take over.
+ * Hands the deck to Clash Royale through Supercell's copy-deck link. It opens in a new tab so this page
+ * stays put when the game does not take over.
  */
 export function PlayLink({ cards, label, onPlay, className }: PlayLinkProps) {
   return (

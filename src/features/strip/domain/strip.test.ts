@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  averageElixir,
   gameDeckUrl,
   incomingQuery,
   keepDeck,
@@ -40,10 +39,6 @@ describe('the launch strip domain', () => {
     );
   });
 
-  it('averages elixir to one decimal', () => {
-    expect(averageElixir([card('x', 1, 4), card('y', 2, 1), card('z', 3, 1)])).toBe(2);
-  });
-
   it('round-trips a shared deck link', () => {
     const params = new URLSearchParams(incomingQuery('  Friend   Hog ', eight));
     const incoming = readIncoming(params, catalogue);
@@ -72,21 +67,16 @@ describe('the launch strip domain', () => {
 
   it('keeps a received deck without replacing Ready', () => {
     const lineup = ['i', 'h', 'g', 'f', 'e', 'd', 'c', 'a'];
-    const result = keepDeck(
-      { ...state, decks: state.decks.slice(0, 1) },
-      { name: 'New', cardIds: lineup },
-      5,
-    );
-    expect(result.existed).toBe(false);
-    expect(result.state.readySlug).toBe('ready');
-    expect(recentDecks(result.state)[0]?.name).toBe('New');
+    const next = keepDeck({ ...state, decks: state.decks.slice(0, 1) }, { name: 'New', cardIds: lineup }, 5);
+    expect(next.decks).toHaveLength(2);
+    expect(next.readySlug).toBe('ready');
+    expect(recentDecks(next)[0]?.name).toBe('New');
   });
 
   it('reuses a deck already saved with the same cards in another order', () => {
-    const result = keepDeck(state, { name: 'Copy', cardIds: [...eight].reverse() }, 5);
-    expect(result.existed).toBe(true);
-    expect(result.deck.slug).toBe('ready');
-    expect(result.state.decks).toHaveLength(4);
+    const next = keepDeck(state, { name: 'Copy', cardIds: [...eight].reverse() }, 5);
+    expect(next.decks).toEqual(state.decks);
+    expect(next.chosenAt.ready).toBe(5);
   });
 
   it('makes unique slugs', () => {

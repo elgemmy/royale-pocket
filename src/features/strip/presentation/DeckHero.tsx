@@ -14,8 +14,8 @@ interface DeckHeroProps {
 }
 
 /**
- * The one deck a page is about, in a padded panel. Home, a received deck and the share preview all use
- * it, so the sender previews exactly what the friend will see.
+ * The one deck a page is about, in a padded panel. Home, a saved deck, a received deck and the share
+ * preview all use it, so the sender previews exactly what the friend will see.
  */
 export function DeckHero({ label, name, cards, line, level = 1 }: DeckHeroProps) {
   return (
