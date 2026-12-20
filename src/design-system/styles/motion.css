@@ -4,7 +4,9 @@
 */
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* Travel between destinations on purpose. Restoring a saved scroll
+     position after Edit or Back should never replay the crossing. */
+  html[data-follow-anchor] {
     scroll-behavior: smooth;
   }
 

@@ -16,7 +16,7 @@ export function DeckRow({ deck, ready = false }: { deck: DeckView; ready?: boole
       to={deckPath(deck.slug)}
       aria-label={`${deck.name}, ${ready ? 'Ready, ' : ''}${elixir} average elixir`}
       aria-describedby={ribbon}
-      className="group flex tap-target min-w-0 flex-col gap-2.5 rounded-card border border-line bg-panel/90 px-4 py-3 transition-colors duration-200 ease-out hover:border-accent sm:px-5 sm:py-4"
+      className="group flex tap-target min-w-0 flex-col gap-2.5 rounded-card border border-line bg-panel/90 px-4 py-3 transition-[border-color,scale] duration-200 ease-out hover:border-accent active:border-accent active:duration-75 active:motion-safe:scale-99 sm:px-5 sm:py-4"
     >
       <span className="flex items-center gap-2">
         {/* Keep the words separate when voice control reads the flex row as plain text. */}

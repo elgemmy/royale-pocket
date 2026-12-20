@@ -3,7 +3,9 @@
   top: 0;
   grid-area: 1 / 1;
   align-self: start;
-  height: 100dvh;
+  /* The scene and its landings share a stable horizon as phone controls move. */
+  height: 100svh;
+  margin-bottom: calc(-1 * var(--shoreline, 0px));
   overflow: clip;
   pointer-events: none;
   z-index: -1;
@@ -34,7 +36,9 @@
     to bottom,
     var(--color-page),
     color-mix(in srgb, var(--color-page) 48%, transparent) 25%,
-    transparent 50%
+    transparent 50%,
+    transparent 91%,
+    var(--color-page) 100%
   );
 }
 
@@ -44,6 +48,11 @@
   min-height: 100svh;
   position: relative;
   scroll-margin-top: 0;
+}
+/* A hidden address bar must not expose the next dock. The final set of
+   actions also needs to fit above an expanded toolbar on direct arrival. */
+.landing:not(:last-child) {
+  min-height: 100lvh;
 }
 /* Leave space around the keyboard outline. When the bottom row sticks to the
    viewport, a field also needs to clear the row and its safe-area inset. */
@@ -87,22 +96,24 @@
   inset: -1.5rem auto -3rem 50%;
   width: 100vw;
   transform: translateX(-50%);
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--color-page) 94%, transparent) 9%,
-    color-mix(in srgb, var(--color-page) 93%, transparent) 87%,
-    transparent
-  );
 }
 .landing-content::before {
   top: -3rem;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-page) 95%, transparent) 3rem,
+    color-mix(in srgb, var(--color-page) 95%, transparent) calc(100% - 3.2rem),
+    transparent
+  );
 }
 .landing-column:has(.landing-dock) {
   padding-bottom: 0;
 }
 .landing-dock,
 .landing-next {
+  /* The following section's sky extends into the bottom gutter on short
+     phones. Keep that transparent padding behind these touch targets. */
+  z-index: 1;
   isolation: isolate;
   position: relative;
   margin-top: auto;
@@ -112,8 +123,9 @@
 .landing-next {
   align-items: flex-start;
 }
-/* Long handoff messages and manual links need room to scroll below the cards. */
-.landing-dock:where(:not(:has([role='status'], input))) {
+/* Only pin actions on the opening screen. Incoming controls follow their
+   fields, so a partially visible section cannot cover the one above it. */
+:where(.landing:first-child) .landing-dock:where(:not(:has([role='status'], input))) {
   position: sticky;
   bottom: 0;
 }
@@ -201,6 +213,12 @@
     gap: 1.8rem;
   }
 }
+@media (min-width: 56.25rem) and (min-height: 40.01rem) {
+  .landing:last-child:not(:first-child) .landing-column {
+    position: sticky;
+    top: calc(0.75rem - var(--spacing-nav));
+  }
+}
 @media (max-height: 47rem) and (min-width: 56.25rem) {
   .landing .landing-column,
   .landing:first-child .landing-column {
@@ -258,62 +276,70 @@
   }
 }
 
-/* In portrait, bring the next deck in above the mast instead of dragging a panel
-   over the ship. Follow the real section, including an expanded collection.
-   Entry ends when the section fills the screen. A range based on the full
-   section height would move Recent off screen as the drawer grows.
-   Unsupported timelines, a paused trip and reduced motion use plain scrolling. */
-@supports (animation-range: entry 50%) and (animation-timeline: view()) {
+/* The document moves at the speed of the finger. Only the edge of the
+   incoming column is feathered into the sky, leaving the sail in view. Keep
+   the timeline the same height as the painting when browser controls move.
+   A clipped link cannot intercept a tap on the water. */
+@supports (animation-timeline: view()) and (animation-range: entry 50%) and
+  (mask-image: linear-gradient(currentColor, transparent)) {
   .river[data-sailing] ~ main .landing[data-mooring] {
     view-timeline: --landing block;
+    view-timeline-inset: 0 calc(100% - 100svh);
   }
   .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-content {
-    animation: approach auto linear both;
+    /* Keep the atmosphere inside the mask. Some compositors crop any
+       masked pixels drawn outside the element's own border box. */
+    margin: -3rem calc(50% - 50vw);
+    padding: 3rem calc(50vw - 50%);
+    mask-image: linear-gradient(var(--color-page) calc(50% - 9svh), transparent 50%);
+    mask-size: 100% calc(200% + 100svh);
+    mask-repeat: no-repeat;
+    animation: horizon auto linear both;
     animation-timeline: --landing;
     animation-range: entry 0% entry 100%;
+  }
+  .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-content::before {
+    inset-block: 0;
   }
   .river[data-sailing] ~ main .landing[data-mooring]:not(:last-child) :is(.landing-dock, .landing-next) {
     animation: leave-dock auto linear both;
     animation-timeline: --landing;
-    animation-range: exit 0% exit 11%;
+    animation-range: exit 0% exit 15%;
   }
-  .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-dock {
-    animation: leave-dock auto linear reverse both;
-    animation-timeline: --landing;
-    animation-range: entry 66% entry 80%;
-  }
-
-  /* Tab and Shift+Tab follow the document. An approaching section could
-     otherwise cover the previous control or move the focused row offscreen. */
+  /* A keyboard can focus a control below the skyline before the browser
+     considers it offscreen. Uncover only the group that has focus. */
   .river[data-sailing]
-    ~ main:has(:focus-visible)
+    ~ main
     .landing[data-mooring]
-    :is(.landing-content, .landing-dock, .landing-next) {
+    :is(.landing-content, .landing-dock, .landing-next):has(:focus-visible) {
     animation: none;
+    mask-image: none;
   }
-  /* Leave the upcoming controls below the fold until departure. This lets
-     keyboard focus scroll to the next landing instead of layering two decks. */
-  @keyframes approach {
+  /* The extra viewport of ink covers even a one-line heading. The mask
+     travels exactly as far as the column until the final approach, then
+     clears the whole column, whatever the height of the drawer. */
+  @keyframes horizon {
     0% {
-      transform: none;
-      opacity: 0;
-      pointer-events: none;
+      mask-position: center calc(100% + 12svh + 3rem);
+      clip-path: inset(0 0 calc(100% + 39svh - 3rem));
     }
-    48% {
-      transform: translateY(-42svh);
-      opacity: 0;
-      pointer-events: none;
-    }
-    68% {
-      opacity: 1;
-      pointer-events: auto;
+    86% {
+      mask-position: center calc(100% + 98svh + 3rem);
+      clip-path: inset(0 0 calc(100% - 47svh - 3rem));
     }
     100% {
-      transform: none;
+      mask-position: center -25svh;
+      clip-path: inset(0);
     }
   }
   @keyframes leave-dock {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
     to {
+      transform: translateY(17svh);
       opacity: 0;
       pointer-events: none;
     }

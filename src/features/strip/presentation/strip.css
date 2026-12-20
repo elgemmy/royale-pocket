@@ -155,3 +155,45 @@
     padding-inline: 0.65rem;
   }
 }
+
+/* Let the list unfold under the control. Its real height still sets the
+   length of the stop at the bridge, even with text zoom or added decks. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .deck-drawer {
+      interpolate-size: allow-keywords;
+      height: auto;
+      transition:
+        height 260ms var(--ease-out),
+        display 260ms allow-discrete;
+      overflow: clip;
+      overflow-clip-margin: 0.5rem;
+    }
+    .deck-drawer[hidden] {
+      height: 0;
+    }
+    @starting-style {
+      .deck-drawer:not([hidden]) {
+        height: 0;
+      }
+    }
+    .deck-drawer:focus-within {
+      transition: none;
+    }
+  }
+}
+
+/* All eight cards stay in sight while picking a deck. The actual field
+   still uses the platform picker and keyboard. */
+.deck-choice > span {
+  right: 3.25rem;
+}
+@media (max-height: 43.75rem) {
+  .deck-choice select {
+    height: 3.25rem;
+    padding-block: 0;
+  }
+  .deck-choice > span {
+    display: none;
+  }
+}

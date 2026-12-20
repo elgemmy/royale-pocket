@@ -72,9 +72,45 @@ function skyline(
   ctx.restore();
 }
 
+// Distort the two long paintings once, at the same scale as the river. Following
+// the bank is now just a pair of blits. The ridge still moves less than the town.
+// Cap each strip at one megapixel, including on very wide or tall screens.
+function mirror(image: HTMLImageElement, width: number, height: number, depth: number, u: number) {
+  const strip = document.createElement('canvas');
+  strip.width = Math.min(4096, image.naturalWidth, Math.ceil(width * 1.5));
+  strip.height = Math.min(256, Math.ceil(depth * 1.5));
+  const ctx = strip.getContext('2d');
+  if (!ctx) return null;
+  const sy = image.naturalHeight / height;
+  const sx = strip.width / width;
+  for (let row = 0; row < strip.height; row++) {
+    const t = row / strip.height;
+    const dy = t * depth;
+    const wave = Math.sin(dy * 0.457) + Math.cos(dy * 0.915) * 0.76 + Math.sin(dy * 2.303) * 0.53;
+    const chop = Math.sin(dy * 3.1) * 0.52 + Math.sin(dy * 0.23) * 0.62 + Math.sin(dy * 0.11) * 0.8;
+    const above = Math.max(3, dy * 1.36 + (wave * 8 + chop * 3) * u);
+    if (above >= height) continue;
+    const dx = (wave * 6 + chop * 5) * (0.21 + t) * u;
+    ctx.globalAlpha = (0.73 - 0.51 * t) * (0.93 + chop * 0.081);
+    ctx.drawImage(
+      image,
+      0,
+      (height - above) * sy,
+      image.naturalWidth,
+      sy * 2.35,
+      dx * sx,
+      row,
+      strip.width,
+      1,
+    );
+  }
+  return strip;
+}
+
 function reflection(
   ctx: Brush,
-  source: HTMLCanvasElement,
+  ridge: HTMLCanvasElement | null,
+  bank: HTMLCanvasElement | null,
   v: RiverView,
   w: number,
   h: number,
@@ -84,23 +120,18 @@ function reflection(
 ) {
   const { quay: q, unit: u } = v;
   const depth = h - q;
-  // Each shelf of water reflects a different altitude. The irregular step sizes
-  // break up the windows into streaks and leave the architecture legible.
+  ctx.save();
   ctx.fillStyle = p.water;
   ctx.fillRect(0, q, w, depth);
-  const sx = ctx.canvas.width / w;
-  const sy = ctx.canvas.height / h;
-  const stride = Math.max(1 / sy, depth / 260);
-  ctx.save();
-  for (let dy = 0; dy < depth; dy += stride) {
-    const t = dy / depth;
-    const wave = Math.sin(dy * 0.457) + Math.cos(dy * 0.915) * 0.76 + Math.sin(dy * 2.303) * 0.53;
-    const chop = Math.sin(dy * 3.1) * 0.52 + Math.sin(dy * 0.23) * 0.62 + Math.sin(dy * 0.11) * 0.8;
-    const above = Math.min(q - 3, Math.max(3, dy * 1.36 + (wave * 8 + chop * 3) * u));
-    const dx = (wave * 6 + chop * 5) * (0.21 + t) * u;
-    ctx.globalAlpha = (0.73 - 0.51 * t) * (0.93 + chop * 0.081);
-    ctx.drawImage(source, 0, sy * (q - above), w * sx, sy * 2.35, dx - 3, q + dy, w + 6, stride + 0.3);
-  }
+  const haze = ctx.createLinearGradient(0, q, 0, h);
+  haze.addColorStop(0, p.mist);
+  haze.addColorStop(1, clear(p.mist));
+  ctx.globalAlpha = day ? 0.64 : 0.24;
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, q, w, depth);
+  ctx.globalAlpha = 1;
+  if (ridge) ctx.drawImage(ridge, v.peakX, q, 3280 * u, depth);
+  if (bank) ctx.drawImage(bank, v.bankX, q, 5260 * u, depth);
   ctx.globalAlpha = day ? 0.41 : 0.62;
   ctx.globalCompositeOperation = 'overlay';
   ctx.drawImage(art.water, 0, q, w, depth);
@@ -118,6 +149,7 @@ function reflection(
 function beacon(ctx: Brush, v: RiverView, time: number, p: Paint, mile: number, day: boolean) {
   if (mile < 0.74) return;
   const { beaconX: x, beaconY: y, unit: u } = v;
+  const approach = Math.min(1, (mile - 0.74) / 0.1);
   const glow = (1 + Math.cos(time * 0.67)) / 2;
   const run = u * (240 + glow * 680);
   const slope = Math.sin(time * 0.67) * 90 * u;
@@ -128,7 +160,7 @@ function beacon(ctx: Brush, v: RiverView, time: number, p: Paint, mile: number, 
   beam.addColorStop(0.6, p.halo);
   beam.addColorStop(1, clear(p.halo));
   ctx.fillStyle = beam;
-  ctx.globalAlpha = (day ? 0.16 : 0.36) * (0.25 + 0.75 * glow);
+  ctx.globalAlpha = (day ? 0.16 : 0.36) * (0.25 + 0.75 * glow) * approach;
   ctx.beginPath();
   ctx.moveTo(0, -8 * u);
   ctx.lineTo(-run, slope - 65 * u);
@@ -136,8 +168,8 @@ function beacon(ctx: Brush, v: RiverView, time: number, p: Paint, mile: number, 
   ctx.lineTo(0, 8 * u);
   ctx.fill();
   ctx.restore();
-  spot(ctx, x, y, u * 113, p.fire, 0.27 + 0.33 * glow);
-  spot(ctx, x, y, u * 25, p.halo, 0.76);
+  spot(ctx, x, y, u * 113, p.fire, (0.27 + 0.33 * glow) * approach);
+  spot(ctx, x, y, u * 25, p.halo, 0.76 * approach);
 }
 
 // The mast sends a light over the water. As it reaches the island the lantern
@@ -281,30 +313,36 @@ export function createPainter(canvas: HTMLCanvasElement, art: Plates, day: boole
     height = 0,
     lastMile = -1;
   let v: RiverView;
+  let bank: HTMLCanvasElement | null = null;
+  let ridge: HTMLCanvasElement | null = null;
   const resize = () => {
     const nextWidth = canvas.clientWidth;
     const nextHeight = canvas.clientHeight;
-    if (width === nextWidth && height === nextHeight) return;
+    if (!nextWidth || !nextHeight || (width === nextWidth && height === nextHeight)) return;
     width = nextWidth;
     height = nextHeight;
-    const dpr = Math.min(window.devicePixelRatio, 2, Math.sqrt(2450000 / Math.max(1, width * height)));
-    canvas.width = plate.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = plate.height = Math.max(1, Math.round(height * dpr));
+    // Match the sampling of the phone paintings. Keeping both buffers the
+    // same size avoids scaling the whole scene on every frame of a swipe.
+    const dpr = Math.min(window.devicePixelRatio, compact ? 1.5 : 2, Math.sqrt(1900000 / (width * height)));
+    plate.width = Math.max(1, Math.round(width * dpr));
+    plate.height = Math.max(1, Math.round(height * dpr));
+    const { unit: u, quay } = riverView(width, height, compact, 0);
+    bank = mirror(art.bank, 5260 * u, 520 * u, height - quay, u);
+    ridge = mirror(art.ridge, 3280 * u, 380 * u, height - quay, u);
     lastMile = -1;
   };
   const draw = (mile: number, time: number, signalAge: number) => {
     if (!width || !height) return;
     if (lastMile !== mile) {
       v = riverView(width, height, compact, mile);
-      // Two buffers, one direction per pass. Reflecting a canvas onto itself
-      // forces the browser to snapshot its whole surface for every waterline.
-      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-      skyline(ctx, width, v.quay, mile, v, art, p, day);
       land.setTransform(plate.width / width, 0, 0, plate.height / height, 0, 0);
-      land.drawImage(canvas, 0, 0, width, height);
-      reflection(land, canvas, v, width, height, art, p, day);
+      skyline(land, width, v.quay, mile, v, art, p, day);
+      reflection(land, ridge, bank, v, width, height, art, p, day);
       lastMile = mile;
     }
+    // Only touch the visible buffer once the whole background is ready.
+    if (canvas.width !== plate.width) canvas.width = plate.width;
+    if (canvas.height !== plate.height) canvas.height = plate.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(plate, 0, 0);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);

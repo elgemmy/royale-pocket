@@ -114,7 +114,12 @@ export function StripHomePage() {
               />
             </Button>
           </h2>
-          <ul id={drawerId} hidden={!drawerOpen} className="flex flex-col gap-3">
+          <ul
+            id={drawerId}
+            hidden={!drawerOpen}
+            inert={!drawerOpen}
+            className="deck-drawer flex flex-col gap-3"
+          >
             {strip.all.map((deck) => (
               <li key={deck.slug}>
                 <DeckRow deck={deck} ready={deck.slug === ready?.slug} />

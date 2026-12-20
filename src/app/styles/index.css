@@ -35,3 +35,18 @@
     width: 1.5rem;
   }
 }
+
+/* Let the reflections run under the chart on wide screens so the
+   lighthouse stays in view at the end of the page. */
+@media (min-width: 56.25rem) {
+  #root {
+    --shoreline: 7.5rem;
+  }
+  .site-footer {
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--color-page) 95%, transparent) 3.5rem,
+      var(--color-page) var(--shoreline)
+    );
+  }
+}

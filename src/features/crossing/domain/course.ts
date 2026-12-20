@@ -6,6 +6,16 @@ export interface Mooring {
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
+// Accelerate for the first fifth, then follow the finger at constant speed.
+// The mirrored approach reaches zero speed before a stop or a long drawer.
+function progress(t: number) {
+  const ramp = 0.2;
+  const edge = Math.min(t, 1 - t);
+  const travel = edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2;
+  const fraction = travel / (1 - ramp);
+  return t < 0.5 ? fraction : 1 - fraction;
+}
+
 /** Each section puts its own stop on the river. Reversing the scroll retraces the identical route. */
 export function mileAt(scrollTop: number, marks: readonly Mooring[], still = false): number {
   let prev = marks[0];
@@ -15,7 +25,7 @@ export function mileAt(scrollTop: number, marks: readonly Mooring[], still = fal
     if (scrollTop <= next.top && next.top > prev.top) {
       const t = clamp((scrollTop - prev.top) / (next.top - prev.top));
       if (still) return t < 0.5 ? prev.mile : next.mile;
-      return prev.mile + (next.mile - prev.mile) * (t * (0.45 + 0.55 * t * (3 - 2 * t)));
+      return prev.mile + (next.mile - prev.mile) * progress(t);
     }
     prev = next;
   }

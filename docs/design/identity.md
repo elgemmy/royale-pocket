@@ -13,6 +13,8 @@ harbour holds the Ready deck, the bridge holds the collection and the lighthouse
 is where a friend can receive the link. Play stays within a thumb's reach.
 
 - Keep one clear action at each landing. Use the existing controls and spacing.
+- End on the same river. The footer chart shows the three landmarks in order,
+  each with a text link to its stop. Keep the notice and About link together.
 - Build the silhouette from moonlight, paper and lamplight. Keep labels and
   controls over quiet ink or daylit paper. Both themes support the same journey.
 - Use the artwork for geography. Do not rely on it for the meaning of a link.
@@ -93,11 +95,13 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 ## Motion
 
 The river follows native scrolling in either direction. Separate distances for
-sky, ridge, shore and foreground give a sense of depth. On phones with scroll
-timelines the next section arrives above the mast. Opening a long list holds the
-boat at the bridge. Keyboard focus keeps the controls in document order without
-the sliding entrance. Check Tab and Shift+Tab through an expanded collection and
-the sender with a phone viewport. Focus rings should clear the bottom actions.
+sky, ridge, shore and foreground give a sense of depth. On phones the words
+move with the finger. A soft edge reveals the next section above the sail on
+browsers with scroll timelines. A tall list holds the ship at the bridge.
+Keyboard focus uncovers its own group immediately. Check Tab and Shift+Tab
+through an expanded collection and the sender with a phone viewport. Focus
+rings should clear the bottom actions. Choosing a stop can animate the journey.
+Back and Edit should go directly to the point where the player left.
 
 The courier is visible even while the scenery loads. A
 successful copy or share sends a spark to the lighthouse. Reduced motion uses a
@@ -107,4 +111,7 @@ the hand of cards.
 
 ## Legal
 
-Every page footer carries Supercell's fan content notice: "This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy."
+Every page footer carries the fan content notice. “This material is unofficial
+and is not endorsed by Supercell. For more information see
+[Supercell’s Fan Content Policy](https://www.supercell.com/fan-content-policy).”
+Keep the policy name linked directly to Supercell.

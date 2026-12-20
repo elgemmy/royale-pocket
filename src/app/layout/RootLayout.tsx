@@ -1,15 +1,25 @@
 import { useState } from 'react';
-import { matchPath, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import {
+  matchPath,
+  NavigationType,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useNavigationType,
+} from 'react-router';
 
 import { SiteFooter } from '@/app/layout/SiteFooter';
 import { SiteHeader } from '@/app/layout/SiteHeader';
+import { useAnchorScroll } from '@/app/layout/useAnchorScroll';
 import { SkipLink } from '@/design-system';
 import { River } from '@/features/crossing';
 import { routes } from '@/shared/config/routes';
 
 /** The same river continues behind the strip, shared decks and the guide. */
 export function RootLayout() {
+  useAnchorScroll();
   const { pathname } = useLocation();
+  const forward = useNavigationType() === NavigationType.Push;
   const [paused, setPaused] = useState(false);
   const pier =
     pathname === routes.play || matchPath(routes.share, pathname)
@@ -22,7 +32,7 @@ export function RootLayout() {
       <SkipLink />
       {/* The river stays behind the page until the last landing scrolls out with it. */}
       <div className="relative grid flex-1 grid-cols-1">
-        <River page={pathname} defaultMile={pier} paused={paused} />
+        <River page={pathname} defaultMile={pier} paused={paused} forward={forward} />
         <SiteHeader
           paused={paused}
           onPause={() => {

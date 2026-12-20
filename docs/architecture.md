@@ -49,6 +49,14 @@ still work when artwork fails to load. The home page and guide follow the same
 route. A saved deck starts at the bridge and an invitation starts at the beacon.
 
 The river owns its drawing buffers, visibility listener and resize observer.
+The canvas and the route measurements use the small viewport height. Opening
+or closing phone browser controls leaves the horizon fixed. A size change
+queues one animation frame. That frame prepares the complete background off
+screen before resizing and painting the visible surface. Reflections for the
+bank and ridge are prepared once per scene size. No animation samples pixels
+from the displayed canvas. On a phone, test slow swipes, rapid reversals, a
+toolbar change, rotation and the software keyboard in the sender.
+
 Pausing preserves the current frame. Switching routes reuses the loaded paintings.
 Switching theme or crossing a resolution breakpoint loads the relevant set.
 Only the drawing pass runs per frame. The component tree owns the controls and

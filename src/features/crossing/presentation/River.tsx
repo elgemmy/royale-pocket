@@ -1,6 +1,6 @@
 import './river.css';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { useBreakpointUp, useMediaQuery, useReducedMotion, useTheme } from '@/design-system';
 import { startVoyage } from '@/features/crossing/application/voyage';
@@ -9,9 +9,10 @@ interface RiverProps {
   defaultMile: number;
   paused: boolean;
   page: string;
+  forward: boolean;
 }
 
-export function River({ defaultMile, paused, page }: RiverProps) {
+export function River({ defaultMile, paused, page, forward }: RiverProps) {
   const voyage = useRef<ReturnType<typeof startVoyage> | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const courier = useRef<HTMLImageElement>(null);
@@ -20,7 +21,7 @@ export function River({ defaultMile, paused, page }: RiverProps) {
   const horizontal = useMediaQuery('(min-width: 30rem) and (min-aspect-ratio: 4/3)');
   const compact = small && !horizontal;
   const still = useReducedMotion() || paused;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const main = document.getElementById('main');
     const scene = canvas.current;
     const ship = courier.current;
@@ -33,10 +34,11 @@ export function River({ defaultMile, paused, page }: RiverProps) {
     };
   }, [theme, compact, small]);
 
-  // Set the current view after either a navigation or a change of artwork.
-  useEffect(() => {
-    voyage.current?.setView({ page, defaultMile, still });
-  }, [page, defaultMile, still, theme, compact, small]);
+  // Switch charts before the next paint. Otherwise a reset scroll position
+  // can be interpreted against the previous page for a single frame.
+  useLayoutEffect(() => {
+    voyage.current?.setView({ page, defaultMile, still, forward });
+  }, [page, defaultMile, still, forward, theme, compact, small]);
 
   return (
     <div className="river" data-sailing={compact && !still ? true : undefined} aria-hidden="true">

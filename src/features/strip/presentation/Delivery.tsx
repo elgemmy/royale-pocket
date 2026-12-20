@@ -137,33 +137,42 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
                 <Icon name="arrow-up" className="size-4" /> Ready
               </a>
             </div>
-            <p className="delivery-lead text-ink-soft">
-              All eight cards in one link. Add a challenge for a friend.
+            <p className="delivery-lead text-ink-soft max-lg:hidden">
+              Your friend can play all eight cards from one link.
             </p>
           </div>
           <label className="flex flex-col gap-2 text-label font-medium">
             Deck
-            <select
-              className="h-13 w-full rounded-tile border border-outline bg-panel px-4 text-body"
-              value={deck.slug}
-              onChange={(event) => {
-                setSlug(event.currentTarget.value);
-                setShareError(false);
-              }}
-            >
-              {decks.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+            <span className="deck-choice relative">
+              <select
+                className="h-22 w-full appearance-none truncate rounded-tile border border-outline bg-panel px-4 pt-2 pr-12 pb-13 text-body transition-colors hover:border-accent focus-visible:border-accent"
+                value={deck.slug}
+                onChange={(event) => {
+                  setSlug(event.currentTarget.value);
+                  setShareError(false);
+                }}
+              >
+                {decks.map((item) => (
+                  <option key={item.slug} value={item.slug}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 bottom-3">
+                <CardRibbon cards={deck.cards} className="max-w-[15rem] gap-1" />
+              </span>
+              <Icon
+                name="chevron-down"
+                className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink-soft"
+              />
+            </span>
           </label>
         </>
       )}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-4">
           <label htmlFor={lineId} className="text-label font-medium">
-            Add a line <span className="text-ink-muted">(optional)</span>
+            Message <span className="text-ink-muted">(optional)</span>
           </label>
           <span aria-hidden="true" className="text-small text-ink-muted tabular-nums">
             {line.length}/{INVITATION_LIMIT}
@@ -178,11 +187,11 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
             setShareError(false);
           }}
           maxLength={INVITATION_LIMIT}
-          placeholder="Win in overtime?"
-          className="min-h-13 w-full rounded-tile border border-outline bg-panel px-4 py-3 text-body placeholder:text-ink-muted"
+          placeholder="Can you win in overtime?"
+          className="min-h-13 w-full rounded-tile border border-outline bg-panel px-4 py-3 text-body transition-colors placeholder:text-ink-muted hover:border-accent focus-visible:border-accent"
         />
         <p id={lineId + '-notice'} className="text-small text-ink-muted">
-          Anyone with the link can see your note.
+          Anyone with the link can read this.
         </p>
       </div>
     </Landing>

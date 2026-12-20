@@ -33,6 +33,19 @@ describe('the river crossing', () => {
       last = mile;
     }
   });
+
+  it('comes to rest on both sides of a stop without losing the midpoint', () => {
+    const crossing = [
+      { top: 0, mile: 0 },
+      { top: 1000, mile: 1 },
+    ];
+    expect(mileAt(1, crossing)).toBeLessThan(0.00001);
+    expect(mileAt(999, crossing)).toBeGreaterThan(0.99999);
+    expect(mileAt(500, crossing)).toBe(0.5);
+    for (const y of [10, 75, 200, 320, 480]) {
+      expect(mileAt(y, crossing)).toBeCloseTo(1 - mileAt(1000 - y, crossing), 8);
+    }
+  });
   it.each([
     [360, 760],
     [390, 844],

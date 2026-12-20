@@ -13,10 +13,11 @@ interface View {
   page: string;
   still: boolean;
   defaultMile: number;
+  forward?: boolean;
 }
 
 /** Observe layout changes rather than dividing by document height. The deck drawer can expand. */
-function readStops(main: HTMLElement): Mooring[] {
+function readStops(main: HTMLElement, sceneHeight: number): Mooring[] {
   const marks: Mooring[] = [];
   for (const element of main.querySelectorAll<HTMLElement>('[data-mooring]')) {
     const rect = element.getBoundingClientRect();
@@ -24,7 +25,7 @@ function readStops(main: HTMLElement): Mooring[] {
     const mile = Number(element.dataset.mooring);
     marks.push({ top, mile });
     // Stay beside the bridge while a player reads a long list of decks.
-    const extra = Math.round(rect.height - window.innerHeight);
+    const extra = Math.round(rect.height - sceneHeight);
     if (extra > 0) marks.push({ top: top + extra, mile });
   }
   return marks;
@@ -55,28 +56,49 @@ export function startVoyage(
       elapsed = 0,
       signalStart = -10,
       lastMile = -1;
-    let dirty = true;
+    let layoutPending = true;
+    let passage: { from: number; to?: number; start?: number } | undefined;
+    // A direct link such as Share can cross the river without a scroll.
+    // The form is usable immediately. Back and real scrolls own their position.
+    function position(now: number) {
+      const { still, defaultMile } = view;
+      const destination = marks.length ? mileAt(window.scrollY, marks, still) : defaultMile;
+      if (!passage) return destination;
+      passage.to ??= destination;
+      passage.start ??= now;
+      const distance = destination - passage.from;
+      const t = (now - passage.start) / (300 + 600 * Math.abs(distance));
+      if (still || destination !== passage.to || Math.abs(distance) < 0.01 || t >= 1) {
+        passage = undefined;
+        return destination;
+      }
+      return passage.from + distance * t * t * (3 - 2 * t);
+    }
     function schedule() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
     }
     function paint(now: number) {
       frame = 0;
-      const { still, defaultMile } = view;
-      const mile = marks.length ? mileAt(window.scrollY, marks, still) : defaultMile;
-      if (dirty || mile !== lastMile || (!still && now - last >= 1000 / 24)) {
+      // The address bar can move between animation frames. Resizing a canvas
+      // erases it immediately, so resize and repaint in the same frame.
+      if (layoutPending) {
+        marks = readStops(main, canvas.clientHeight);
+        brush?.resize();
+      }
+      const { still } = view;
+      const mile = position(now);
+      if (layoutPending || mile !== lastMile || (!still && now - last >= 1000 / 24)) {
         if (!still && last) elapsed += Math.min(0.2, (now - last) / 1000);
         brush?.draw(mile, elapsed, elapsed - signalStart);
         lastMile = mile;
         last = now;
-        dirty = false;
+        layoutPending = false;
         canvas.dataset.ready ??= 'true';
       }
       if (!still) schedule();
     }
     function layout() {
-      marks = readStops(main);
-      brush?.resize();
-      dirty = true;
+      layoutPending = true;
       schedule();
     }
     function visibility() {
@@ -96,6 +118,7 @@ export function startVoyage(
       last = 0;
       if (routeChanged) {
         signalStart = -10;
+        passage = view.forward && !view.still && lastMile >= 0 ? { from: lastMile } : undefined;
         observer.disconnect();
         observer.observe(main);
         observer.observe(canvas);
