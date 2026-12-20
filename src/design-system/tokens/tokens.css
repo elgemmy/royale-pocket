@@ -17,18 +17,18 @@
   --breakpoint-*: initial;
   --animate-*: initial;
 
-  /* Page. Graphite surfaces with a gold accent. */
-  --color-page: #141416;
-  --color-panel: #1d1d20;
-  --color-line: #303035;
-  --color-ink: #f5f4f2;
-  --color-ink-soft: #cfcfd4;
-  --color-ink-muted: #a3a3ab;
-  --color-cta: #f5f4f2;
-  --color-on-cta: #141416;
-  --color-accent: #fbce40;
-  --color-outline: #f5f4f259;
-  --color-elixir: #c58bf2;
+  /* Page. Moonlit ink, parchment and lamplight. */
+  --color-page: #070e17;
+  --color-panel: #101e2d;
+  --color-line: #304256;
+  --color-ink: #f6f5f0;
+  --color-ink-soft: #d4dfe8;
+  --color-ink-muted: #abbcce;
+  --color-cta: #ffda9d;
+  --color-on-cta: #111a25;
+  --color-accent: #ffcf84;
+  --color-outline: #b2cade5e;
+  --color-elixir: #d6bcff;
 
   /* Scenery behind Kip. */
   --color-hill: #1c1a26;
@@ -37,12 +37,12 @@
   --color-shadow: #0000008c;
 
   /* Card tiles by rarity. */
-  --color-tile-common: #2c2c31;
-  --color-glyph-common: #b4b4bd;
-  --color-tile-rare: #43362b;
-  --color-glyph-rare: #f2b36b;
-  --color-tile-legendary: #283a35;
-  --color-glyph-legendary: #7fd6b4;
+  --color-tile-common: #1b3044;
+  --color-glyph-common: #c9e6ff;
+  --color-tile-rare: #3c2b21;
+  --color-glyph-rare: #ffcf87;
+  --color-tile-legendary: #153b3e;
+  --color-glyph-legendary: #94ebd0;
 
   /* Kip. The same in both themes except his outline. */
   --color-kip-skin: #b9a3ff;
@@ -104,7 +104,7 @@
 
   /* Layout. The gutter grows with the screen and never sits under a notch. */
   --spacing-gutter: max(clamp(1.25rem, 5.5vw, 5rem), env(safe-area-inset-left), env(safe-area-inset-right));
-  --spacing-nav: 5.875rem;
+  --spacing-nav: 5.25rem;
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
 
@@ -158,25 +158,64 @@
   }
 }
 
+/* Canvas reads these at runtime, even when no utility names them. */
+@theme static {
+  /* River light and reflected colour. */
+  --color-moon-halo: #cbe6ff;
+  --color-mist: #728faa;
+  --color-water: #081b31;
+  --color-sheen: #89bedd;
+  --color-wake: #a6d9fd;
+  --color-fire: #ffb950;
+  --color-rigging: #0c1622;
+  --color-brass: #bb8548;
+  --color-ensign: #a13424;
+  --color-card-veil: #08121c;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  @media (max-height: 40rem) {
+    :root {
+      --spacing-nav: 4rem;
+    }
+  }
+
+  @media (max-height: 26rem) {
+    :root {
+      --spacing-nav: 3.5rem;
+    }
   }
 
   :root[data-theme='light'] {
     color-scheme: light;
 
     --color-page: #f6f5f2;
-    --color-panel: #ffffff;
-    --color-line: #e4e2dd;
-    --color-ink: #18181b;
-    --color-ink-soft: #3f3f46;
-    --color-ink-muted: #66666e;
-    --color-cta: #18181b;
-    --color-on-cta: #ffffff;
-    --color-accent: #8f5e00;
-    --color-outline: #18181b59;
-    --color-elixir: #9a4fd0;
+    --color-panel: #fffcf6;
+    --color-line: #ced7db;
+    --color-ink: #102438;
+    --color-ink-soft: #203e52;
+    --color-ink-muted: #42596d;
+    --color-cta: #183449;
+    --color-on-cta: #fff9ee;
+    --color-accent: #875309;
+    --color-outline: #1b364464;
+    --color-elixir: #7542a3;
+
+    /* River light and reflected colour. */
+    --color-moon-halo: #ffe0a2;
+    --color-mist: #f6e5cb;
+    --color-water: #345974;
+    --color-sheen: #f8eaca;
+    --color-wake: #ffe7bf;
+    --color-fire: #ffe290;
+    --color-rigging: #172f42;
+    --color-brass: #926436;
+    --color-ensign: #b83e28;
+    --color-card-veil: #f9f8ef;
 
     --color-hill: #ece8f7;
     --color-star: #8f77ee80;

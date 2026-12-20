@@ -1,41 +1,66 @@
 # Royale Pocket visual identity
 
-Royale Pocket lets Clash Royale players save, tag and share their decks, and open any of them in the game with one tap. The identity is calm and spacious, with one friendly character doing the heavy lifting.
+Royale Pocket lets Clash Royale players save and share their decks, and open any of them in the game with one tap. The same boat follows the player from choosing a deck to sharing it.
 
 The values below are mirrored in code at `src/design-system/tokens/`. If they disagree, the code wins and this file is out of date.
 
-## Principles
+## The Royal Crossing
 
-- **Calm, not loud.** One headline, one primary action and lots of space per section. No badges, no uppercase kicker labels and no decorative gradients beyond Kip's glow.
-- **One accent, taken from Kip.** The accent is the gold of Kip's crown, so the page and the mascot read as one brand. It is used sparingly: the glow behind Kip, focus rings and small highlights. Primary buttons stay neutral.
-- **Graphite pages.** Neutral warm-grey surfaces let Kip carry all the colour.
-- **Dark first.** Dark is the default theme; light is a full equal, not an afterthought.
-- **Mobile first.** Every layout starts from a phone and grows. See `../architecture.md`.
+The new courier is a little crown-sailed boat with eight cards lashed to its deck.
+It travels between the castle harbour, the clock bridge and the beacon island. The
+wordmark carries the same crown and keel. The journey is also navigation. The
+harbour holds the Ready deck, the bridge holds the collection and the lighthouse
+is where a friend can receive the link. Play stays within a thumb's reach.
 
-## Palette (graphite)
+- Keep one clear action at each landing. Use the existing controls and spacing.
+- End on the same river. The footer chart shows the three landmarks in order,
+  each with a text link to its stop. Keep the notice and About link together.
+- Build the silhouette from moonlight, paper and lamplight. Keep labels and
+  controls over quiet ink or daylit paper. Both themes support the same journey.
+- Use the artwork for geography. Do not rely on it for the meaning of a link.
+- Navigation height is 5.25rem, dropping to 4rem below 40rem of height and 3.5rem below 26rem.
 
-Token names are the ones used in code: each is a CSS variable (`--color-panel`) and a Tailwind utility (`bg-panel`, `text-panel`, `border-panel`). The Pencil file uses older `p-*` names for the same values (`p-bg` is `page`, `p-text` is `ink`, `p-soft` is `ink-soft`, `p-muted` is `ink-muted`, `p-cta-text` is `on-cta`).
+## Palette
 
-| Token            | Dark                  | Light                 | Use                                                        |
-| ---------------- | --------------------- | --------------------- | ---------------------------------------------------------- |
-| `page`           | `#141416`             | `#F6F5F2`             | Page background                                            |
-| `panel`          | `#1D1D20`             | `#FFFFFF`             | Raised surfaces: deck ticket, link field                   |
-| `line`           | `#303035`             | `#E4E2DD`             | Hairlines and borders                                      |
-| `ink`            | `#F5F4F2`             | `#18181B`             | Primary text                                               |
-| `ink-soft`       | `#CFCFD4`             | `#3F3F46`             | Lead paragraphs                                            |
-| `ink-muted`      | `#A3A3AB`             | `#66666E`             | Secondary text                                             |
-| `cta` / `on-cta` | `#F5F4F2` / `#141416` | `#18181B` / `#FFFFFF` | Primary button                                             |
-| `accent`         | `#FBCE40`             | `#8F5E00`             | Focus rings, highlights. Light value passes 4.5:1 as text. |
-| `outline`        | `#F5F4F2` at 35%      | `#18181B` at 35%      | Outline buttons                                            |
-| `elixir`         | `#C58BF2`             | `#9A4FD0`             | Elixir cost and icon                                       |
-| `glow`           | `#FBCE40` at 19%      | `#FBCE40` at 32%      | Radial glow behind Kip                                     |
-| `shadow`         | black at 55%          | `#18181B` at 18%      | Contact shadow under Kip                                   |
-| `hill`           | `#1C1A26`             | `#ECE8F7`             | Hero floor                                                 |
-| `star`           | `#F5F4F2` at 70%      | `#8F77EE` at 50%      | Hero stars                                                 |
+| Token             | Moonrise    | Morning     |
+| ----------------- | ----------- | ----------- |
+| `page`            | `#070E17`   | `#F6F5F2`   |
+| `panel`           | `#101E2D`   | `#FFFCF6`   |
+| `line`            | `#304256`   | `#CED7DB`   |
+| `ink`             | `#F6F5F0`   | `#102438`   |
+| `ink-soft`        | `#D4DFE8`   | `#203E52`   |
+| `ink-muted`       | `#ABBCCE`   | `#42596D`   |
+| `cta`             | `#FFDA9D`   | `#183449`   |
+| `on-cta`          | `#111A25`   | `#FFF9EE`   |
+| `accent`          | `#FFCF84`   | `#875309`   |
+| `outline`         | `#B2CADE5E` | `#1B364464` |
+| `elixir`          | `#D6BCFF`   | `#7542A3`   |
+| `tile-common`     | `#1B3044`   | `#EFEEEC`   |
+| `tile-rare`       | `#3C2B21`   | `#FCEDDE`   |
+| `tile-legendary`  | `#153B3E`   | `#DFF6ED`   |
+| `glyph-common`    | `#C9E6FF`   | `#5E5E68`   |
+| `glyph-rare`      | `#FFCF87`   | `#9A5A16`   |
+| `glyph-legendary` | `#94EBD0`   | `#1F7A58`   |
+| `moon-halo`       | `#CBE6FF`   | `#FFE0A2`   |
+| `mist`            | `#728FAA`   | `#F6E5CB`   |
+| `water`           | `#081B31`   | `#345974`   |
+| `sheen`           | `#89BEDD`   | `#F8EACA`   |
+| `wake`            | `#A6D9FD`   | `#FFE7BF`   |
+| `fire`            | `#FFB950`   | `#FFE290`   |
+| `rigging`         | `#0C1622`   | `#172F42`   |
+| `brass`           | `#BB8548`   | `#926436`   |
+| `ensign`          | `#A13424`   | `#B83E28`   |
+| `card-veil`       | `#08121C`   | `#F9F8EF`   |
 
-Card tiles by rarity (`tile-common`/`glyph-common`, `tile-rare`/`glyph-rare`, `tile-legendary`/`glyph-legendary`): tile `#2C2C31` / `#43362B` / `#283A35` with glyph `#B4B4BD` / `#F2B36B` / `#7FD6B4` on dark; tile `#EFEEEC` / `#FCEDDE` / `#DFF6ED` with glyph `#5E5E68` / `#9A5A16` / `#1F7A58` on light.
+The scenery uses separate painted plates for the bright and dark skies, mountains
+and towns. Water, the lantern, glints, edge fades and the moon halo sample the
+active tokens. The canvas contains no text, targets or required instructions.
 
-## Kip
+## Previous mascot
+
+Kip's rig, artwork and original palette stay in the repository as a separate
+feature. The new crossing has no dependency on the rig. The archived design
+boards show the earlier landing page.
 
 Kip is a small lilac king in a violet coat with a gold crown. He is a flat vector drawing: one fill and one darker shade per part, a short white highlight, an even outline, and black oval eyes with white glints.
 
@@ -51,7 +76,7 @@ Kip is a small lilac king in a violet coat with a gold crown. He is a flat vecto
 
 Why these colours: the body is one purple family, so the gold crown stands out and becomes the brand mark. Purple and gold read as royalty at a glance. The crown must stay gold, so Kip never gets a yellow, lime or peach skin.
 
-Poses: **greeting** (hero, lifting his crown) and **champion** (share section, holding a card up, crown floating). The app icon is his head on a graphite tile.
+Poses: **greeting** (hero, lifting his crown) and **champion** (share section, holding a card up, crown floating). The former app icon was his head on a graphite tile. The current icon carries the crown and two waves.
 
 ## Typography
 
@@ -64,7 +89,7 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 
 ## Shape
 
-- Buttons, tags, link fields: fully rounded pills.
+- Buttons and tags use fully rounded pills. Fields use tile corners.
 - Large panels: 32px radius on wide screens, 24px on phones.
 - Card tiles: 14px radius.
 - Radius tokens: `rounded-icon` 10px, `rounded-tile` 14px, `rounded-badge` 21px, `rounded-card` 24px, `rounded-panel` 32px, `rounded-full` for pills.
@@ -72,11 +97,28 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 
 ## Motion
 
-- Two easings: `ease-out` `cubic-bezier(0.2, 0.7, 0.2, 1)` for most movement, and `ease-spring` `cubic-bezier(0.34, 1.56, 0.64, 1)` for playful settles.
-- Content rises in on arrival and on scroll, a little at a time.
-- Kip floats, blinks, follows the pointer with his eyes, leans with scroll, hops when tapped, and plays a short gesture on his own every few seconds while he is on screen.
-- With reduced motion requested, everything appears at once and nothing moves.
+The camera settles beside the courier at each stop and turns behind it on
+the bends. Native scrolling in either direction retraces the same route.
+The deck folds into the hold as the ship leaves the castle. The bridge
+clocks pick out the recent decks in order. At the lighthouse, the lantern
+finds the mast and the cards open into the sender. A tall collection holds
+the ship beside the bridge while the player reads.
+
+Set sail and Sail on take one leg at a time. Tapping the boat again stops it.
+Keep Play and Share immediately available on arrival. Keyboard focus uncovers
+its own group immediately. Check Tab and Shift+Tab through an expanded collection
+and the sender with a phone viewport. Focus rings should clear the bottom actions.
+Back and Edit go directly to the point where the player left.
+
+The courier is visible even while the scenery loads. A
+successful copy or share sends a spark to the lighthouse. Reduced motion uses a
+still view of each place without idle bobbing or parallax. Keep content readable
+even if the scenery cannot load. Use ease-out for controls and ease-spring for
+the hand of cards.
 
 ## Legal
 
-Every page footer carries Supercell's fan content notice: "This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan Content Policy: www.supercell.com/fan-content-policy."
+Every page footer carries the fan content notice. “This material is unofficial
+and is not endorsed by Supercell. For more information see
+[Supercell’s Fan Content Policy](https://www.supercell.com/fan-content-policy).”
+Keep the policy name linked directly to Supercell.

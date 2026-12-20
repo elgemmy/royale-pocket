@@ -1,5 +1,4 @@
 import { useId } from 'react';
-
 import { Icon } from '@/design-system';
 import { CardTile } from '@/features/decks';
 import { formatElixir, type LaunchCard } from '@/features/strip/domain/strip';
@@ -9,32 +8,28 @@ interface DeckLineupProps {
   cards: readonly LaunchCard[];
   level: 1 | 2;
 }
-
-/** A deck as the strip shows it: the name, its average elixir and the eight cards, each named. */
 export function DeckLineup({ name, cards, level }: DeckLineupProps) {
-  const titleId = useId();
+  const id = useId();
   const Heading = level === 1 ? 'h1' : 'h2';
-
   return (
-    <article aria-labelledby={titleId} className="flex flex-col gap-6 md:gap-8">
-      <header className="flex flex-col gap-2">
-        <Heading id={titleId} className="font-heading text-title font-medium text-balance">
+    <article aria-labelledby={id} className="deck-lineup min-w-0">
+      <header className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mb-7">
+        <Heading id={id} className="min-w-0 text-title text-balance wrap-anywhere">
           {name}
         </Heading>
-        <p className="flex items-center gap-2">
-          <Icon name="droplet" className="text-elixir" />
-          <span className="font-heading text-subheading font-medium">{formatElixir(cards)}</span>
-          <span className="text-small text-ink-muted">average elixir</span>
+        <p
+          className="flex items-center gap-1.5 text-label font-semibold text-ink-soft tabular-nums"
+          title="Average elixir"
+        >
+          <Icon name="droplet" className="size-4.5 fill-elixir/25 text-elixir" />
+          {formatElixir(cards)} <span className="sr-only">average elixir</span>
         </p>
       </header>
-      <ul
-        aria-label={`Cards in ${name}`}
-        className="grid grid-cols-4 gap-x-2.5 gap-y-5 md:grid-cols-8 md:gap-4"
-      >
+      <ul aria-label={'Cards in ' + name} className="grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-x-3 lg:gap-y-4">
         {cards.map((card, index) => (
-          <li key={card.id} className="flex min-w-0 flex-col gap-2">
+          <li key={card.id} className="flex min-w-0 flex-col gap-1.5">
             <CardTile card={card} position={index} />
-            <p aria-hidden="true" className="text-center text-micro hyphens-auto text-ink-soft">
+            <p aria-hidden="true" className="text-center text-micro leading-tight text-ink-soft">
               {card.name}
             </p>
           </li>

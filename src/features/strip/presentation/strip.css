@@ -1,0 +1,199 @@
+/* The full recipient preview gives way to an eight-card ribbon on a small screen. */
+.delivery .landing-content {
+  gap: 1.15rem;
+}
+.delivery-preview {
+  display: none;
+}
+
+@media (max-width: 30rem) and (max-height: 47rem) {
+  .delivery .landing-content {
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 56.25rem) and (min-height: 40.01rem),
+  (min-width: 30rem) and (min-height: 40.01rem) and (min-aspect-ratio: 4/3) {
+  .delivery .landing-content {
+    gap: 1.55rem;
+  }
+  .delivery-summary {
+    display: none;
+  }
+  .delivery-preview {
+    display: block;
+  }
+}
+
+@media (max-width: 29.99rem) and (max-height: 41rem) {
+  .landing .deck-lineup > header {
+    margin-bottom: 0.75rem;
+  }
+  .landing .deck-panel {
+    gap: 0.45rem;
+  }
+  .landing .deck-lineup h1,
+  .landing .deck-lineup h2,
+  .delivery h2 {
+    font-size: var(--text-heading);
+  }
+  .deck-lineup .game-card {
+    max-width: 10svh;
+    margin-inline: auto;
+  }
+  .deck-lineup > ul {
+    row-gap: 0.5rem;
+  }
+  .delivery-lead {
+    display: none;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .delivery .landing-dock button {
+    padding-inline: 0.7rem;
+    font-size: var(--text-label);
+  }
+}
+
+@media (max-width: 22.25rem) {
+  .deck-actions :is(a, button) {
+    padding-inline: 0.625rem;
+    font-size: var(--text-label);
+  }
+  .delivery .landing-dock a svg {
+    display: none;
+  }
+  .delivery .landing-dock button {
+    gap: 0.3rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-height: 40rem) and (min-width: 30rem) {
+  .landing .deck-panel {
+    gap: 0.3rem;
+  }
+  .landing .deck-lineup > header {
+    margin-bottom: 0.6rem;
+    gap: 0.5rem;
+  }
+  .landing .text-title {
+    font-size: var(--text-heading);
+  }
+  .deck-lineup > ul {
+    row-gap: 0.5rem;
+  }
+  .deck-lineup .game-card {
+    max-width: 13svh;
+    margin-inline: auto;
+    border-radius: var(--radius-icon);
+  }
+
+  .landing .landing-dock a,
+  .landing .landing-dock button {
+    padding-inline: 0.75rem;
+    padding-block: 0.65rem;
+    font-size: var(--text-label);
+  }
+  /* The action row fits beneath the ship on short landscape screens. */
+  .delivery .landing-dock {
+    width: min(22rem, 100vw - 2 * var(--spacing-gutter));
+  }
+  .delivery-actions {
+    column-gap: 0.5rem;
+  }
+  .delivery-actions a {
+    background: color-mix(in srgb, var(--color-page) 90%, transparent);
+  }
+  .delivery .landing-content {
+    gap: 0.9rem;
+  }
+  .delivery-lead {
+    display: none;
+  }
+  .delivery input,
+  .delivery select {
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding-block: 0;
+  }
+}
+@media (min-aspect-ratio: 4/3) and (max-height: 27rem) and (min-width: 30rem) {
+  .landing .deck-lineup > header {
+    margin-bottom: 0.45rem;
+  }
+  .deck-lineup .card-elixir {
+    display: none;
+  }
+  .deck-lineup li {
+    gap: 0.25rem;
+  }
+  .deck-lineup .game-card {
+    max-width: 11svh;
+  }
+  .landing .text-title {
+    font-size: var(--text-subheading);
+  }
+  .delivery .landing-content {
+    gap: 0.5rem;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 30rem) and (max-height: 22rem) {
+  .deck-lineup li > p {
+    display: none;
+  }
+}
+
+@media (max-width: 35rem) and (min-width: 30rem) and (min-aspect-ratio: 4/3) {
+  .share-action-label {
+    display: none;
+  }
+  .landing .landing-dock a,
+  .landing .landing-dock button {
+    padding-inline: 0.65rem;
+  }
+}
+
+/* Let the list unfold under the control. Its real height still sets the
+   length of the stop at the bridge, even with text zoom or added decks. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .deck-drawer {
+      interpolate-size: allow-keywords;
+      height: auto;
+      transition:
+        height 260ms var(--ease-out),
+        display 260ms allow-discrete;
+      overflow: clip;
+      overflow-clip-margin: 0.5rem;
+    }
+    .deck-drawer[hidden] {
+      height: 0;
+    }
+    @starting-style {
+      .deck-drawer:not([hidden]) {
+        height: 0;
+      }
+    }
+    .deck-drawer:focus-within {
+      transition: none;
+    }
+  }
+}
+
+/* All eight cards stay in sight while picking a deck. The actual field
+   still uses the platform picker and keyboard. */
+.deck-choice > span {
+  right: 3.25rem;
+}
+@media (max-height: 43.75rem) {
+  .deck-choice select {
+    height: 3.25rem;
+    padding-block: 0;
+  }
+  .deck-choice > span {
+    display: none;
+  }
+}

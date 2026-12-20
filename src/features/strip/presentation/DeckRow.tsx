@@ -1,6 +1,8 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 
 import { Icon } from '@/design-system';
+import { CardRibbon } from '@/features/decks';
 import { type DeckView } from '@/features/strip/application/useStrip';
 import { formatElixir } from '@/features/strip/domain/strip';
 import { deckPath } from '@/shared/config/routes';
@@ -8,28 +10,33 @@ import { deckPath } from '@/shared/config/routes';
 /** One deck as a single tappable row. Its page holds Play and Make ready. */
 export function DeckRow({ deck, ready = false }: { deck: DeckView; ready?: boolean }) {
   const elixir = formatElixir(deck.cards);
+  const ribbon = useId();
   return (
     <Link
       to={deckPath(deck.slug)}
-      aria-label={`${deck.name}, ${elixir} average elixir${ready ? ', Ready' : ''}`}
-      className="flex tap-target min-w-0 flex-col gap-1 rounded-card border border-line bg-panel px-5 py-4 transition-colors duration-200 ease-out hover:border-ink"
+      aria-label={`${deck.name}, ${ready ? 'Ready, ' : ''}${elixir} average elixir`}
+      aria-describedby={ribbon}
+      className="group flex tap-target min-w-0 flex-col gap-2.5 rounded-card border border-line bg-panel/90 px-4 py-3 transition-[border-color,scale] duration-200 ease-out hover:border-accent active:border-accent active:duration-75 active:motion-safe:scale-99 sm:px-5 sm:py-4"
     >
-      <span className="flex items-center justify-between gap-4">
-        <span className="truncate text-body font-medium">{deck.name}</span>
-        <span className="flex flex-none items-center gap-1.5 text-label font-medium">
-          <Icon name="droplet" className="text-elixir" />
+      <span className="flex items-center gap-2">
+        {/* Keep the words separate when voice control reads the flex row as plain text. */}
+        <span className="truncate font-heading text-body font-medium">{deck.name}</span>{' '}
+        {ready && (
+          <span className="flex items-center gap-1 text-small text-accent">
+            <Icon name="star" className="size-3.5 fill-accent" />
+            Ready
+          </span>
+        )}{' '}
+        <span className="ml-auto flex flex-none items-center gap-1 text-label font-medium tabular-nums">
+          <Icon name="droplet" className="size-4 fill-elixir/25 text-elixir" />
           {elixir}
         </span>
+        <Icon
+          name="arrow-right"
+          className="ml-1 size-4 text-ink-muted transition-transform group-hover:motion-safe:translate-x-1"
+        />
       </span>
-      <span className="truncate text-small text-ink-muted">
-        {deck.cards.map((card) => card.name).join(' · ')}
-      </span>
-      {ready && (
-        <span className="flex items-center gap-2 text-label text-ink-muted">
-          <Icon name="star" className="text-accent" />
-          Ready
-        </span>
-      )}
+      <CardRibbon descriptionId={ribbon} cards={deck.cards} />
     </Link>
   );
 }

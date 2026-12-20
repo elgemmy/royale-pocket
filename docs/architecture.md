@@ -26,18 +26,76 @@ A feature is a product capability with a name a user would recognise: `mascot` (
 | `presentation/` | Components and feature CSS.                                                | its own layers, `design-system`, `shared`, and other features' public `index` |
 | `index.ts`      | The public API. The only file other code may import from a feature.        | its own layers                                                                |
 
-Layers are optional: a feature only creates the ones it needs (`landing` has only `data` and `presentation`). The app shell may import `design-system`, `shared` and any feature's `index.ts`. `design-system` may import only itself and `shared`; `shared` only itself.
+Layers are optional: a feature only creates the ones it needs (`landing` has only `presentation`). The app shell may import `design-system`, `shared` and any feature's `index.ts`. `design-system` may import only itself and `shared`; `shared` only itself.
 
 Why: the domain stays testable without a browser, data sources can be swapped (a real API instead of `getShowcaseDeck`) without touching components, and features cannot reach into each other's internals, so each one can be rewritten on its own.
 
 Features in this repo:
 
-| Feature   | Public API                                                       | Notes                                                                                                                 |
-| --------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `mascot`  | `KipStage`, `KipHandle`, `KipPose`, `KipGesture`, `KipMotion`    | Kip's art and rig. The engine bends the SVG paths each frame outside React; see the feature's `domain` for the maths. |
-| `decks`   | `Deck`, `Card`, `getShowcaseDeck`, `DeckTicket`, elixir helpers  | The deck model and its ticket view.                                                                                   |
-| `sharing` | `getDeckShareUrl`, `CopyLinkButton`, `ShareLinkField`, URL utils | Deck links and the clipboard. Knows nothing about decks beyond a slug.                                                |
-| `landing` | `LandingPage`                                                    | Composes the other features into the marketing page.                                                                  |
+| Feature    | Public API                                                                                                        | Notes                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `crossing` | `River`, `Landing`, `NextStop`, `lightBeacon`                                                                     | The scroll-linked courier, scenery and shared section layout.                    |
+| `strip`    | `StripHomePage`, `SavedDeckPage`, `ShareDeckPage`, `IncomingDeckPage`, `DeliveryDraftProvider`, `useEditDelivery` | Ready, local deck storage, launch links and invitations.                         |
+| `mascot`   | `KipStage`, `KipHandle`, `KipPose`, `KipGesture`, `KipMotion`                                                     | The earlier Kip art and rig remain available outside the active app.             |
+| `decks`    | `Deck`, `Card`, `getShowcaseDeck`, `DeckTicket`, `CardTile`, `CardRibbon`, elixir helpers                         | The deck model and its ticket view.                                              |
+| `sharing`  | `getDeckShareUrl`, `CopyLinkButton`, `ShareLinkField`, URL utils                                                  | Deck links and the clipboard. Knows nothing about decks beyond a slug.           |
+| `landing`  | `LandingPage`                                                                                                     | The three-stop guide at `/welcome` links into the working collection and sender. |
+
+### The crossing
+
+The app shell keeps one canvas behind the router outlet. Each landing marks a
+position in the journey. Native scrolling, bookmarks, focus and browser history
+still work when artwork fails to load. The home page and guide follow the same
+route. A saved deck starts at the bridge and carries that deck to the sender
+without changing Ready. An invitation starts at the beacon.
+
+`course.ts` maps measured section positions to the camera, the vessel's
+heading and the perspective of the channel. The optional Set sail control
+scrolls the same document. A wheel, swipe, key or tap outside the boat
+interrupts it. The browser owns manual scrolling, focus and history.
+
+On a multi-stop page, each landing has a sticky stage with room for its
+approach and departure. `landings.ts` measures the real card faces at rest
+and moves them to and from the hold. It remeasures on a layout change or
+replacement of cards. Pausing, requesting reduced motion or losing the
+artwork leaves the ordinary document usable. Check keyboard navigation
+in both directions with the collection expanded.
+
+The river owns its drawing buffers, visibility listener and resize observer.
+The canvas and the route measurements use the small viewport height. Opening
+or closing phone browser controls leaves the horizon fixed. A size change
+queues one animation frame. That frame prepares the complete background off
+screen before resizing and painting the visible surface. Reflections for the
+bank and ridge are prepared once per scene size. The rig, the near arch,
+waterfall and lamps have their own projection and reflection. A stationary
+camera reuses the background and the projected hull. No animation samples pixels
+from the displayed canvas. On a phone, test slow swipes, rapid reversals, a
+toolbar change, rotation and the software keyboard in the sender.
+
+If a keyboard resizes the layout, earlier landings can shrink enough to
+push the focused field above the viewport. A separate observer on the same
+stable box keeps the form, or just the field on a short screen, in view.
+It works independently of artwork loading and never listens to scroll.
+
+Pausing preserves the current frame. Switching routes reuses the loaded paintings.
+Switching theme or crossing a resolution breakpoint loads the relevant set.
+The component tree owns the controls and the real deck state. The animation
+loop runs outside React. `cueCourier` identifies just the response to show
+when a deck, the collection or a draft changes. Only a successful copy or
+native share calls `lightBeacon`. Neither event contains any deck data or
+message text. The animation gives no assurance that anyone opened a link.
+
+The last sender draft lives in memory so Edit and browser Back can restore the
+selected deck and exact text after a preview. The return key identifies the
+sender route and history entry. Only the share URL contains the cleaned note.
+A reload, fresh sender or direct arrival carries no draft. As with all shared
+links, anyone who has the URL can see the note, including in browser history.
+
+Invitations use the current origin. A link from a loopback server only opens on
+that device. A hosted build needs an index fallback for direct visits to `/play`,
+`/deck/:slug`, `/share/:slug` and `/welcome`.
+
+See [the artwork guide](../art/river/README.md) to repaint the scenery and cards.
 
 ## Imports
 
@@ -47,7 +105,7 @@ Features in this repo:
 
 ## Design tokens and the design system
 
-`src/design-system/tokens/tokens.css` is the only place colors, type, radii, spacing names, breakpoints and easings are defined. They are Tailwind v4 `@theme` variables, so each one is both a CSS variable (`var(--color-panel)`) and a utility (`bg-panel`). Tailwind's own palette, type scale, radii, easings and breakpoints are cleared, so off-brand classes like `bg-blue-500` or `rounded-xl` do not exist. The light theme overrides the same variable names under `<html data-theme="light">`, so components never branch on the theme.
+`src/design-system/tokens/tokens.css` is the only place colors, type, radii, spacing names, breakpoints and easings are defined. They are Tailwind v4 `@theme` variables, so each one is both a CSS variable (`var(--color-panel)`) and a utility (`bg-panel`). Tailwind's own palette, type scale, radii, easings and breakpoints are cleared, so off-brand classes like `bg-blue-500` or `rounded-xl` do not exist. The light theme overrides the same variable names under `<html data-theme="light">`, so controls can use the same utilities. The river also selects the matching painted plates.
 
 The reasons behind the values are in [`design/identity.md`](design/identity.md). The few values JavaScript needs are mirrored in `tokens/index.ts`, and `tokens.test.ts` fails if the two drift. `src/test/identity.test.ts` fails if a raw color appears anywhere outside the token sheet (Kip's SVG art excepted).
 

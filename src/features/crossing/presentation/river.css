@@ -1,0 +1,549 @@
+.river {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1;
+  align-self: start;
+  /* The scene and its landings share a stable horizon as phone controls move. */
+  height: 100svh;
+  margin-bottom: calc(-1 * var(--shoreline, 0px));
+  overflow: clip;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(var(--color-page) 10%, var(--color-panel) 65%, var(--color-water) 130%);
+}
+
+.river img {
+  position: absolute;
+  width: min(52vw, 24vh);
+  left: 42%;
+  top: 76%;
+  transform: translate(-50%, -58%);
+}
+.river canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.river canvas[data-ready] {
+  opacity: 1;
+}
+.river::before {
+  /* Feather the water into the page below a collapsed phone toolbar. */
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 6svh;
+  background: linear-gradient(transparent, var(--color-page));
+}
+.river::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--docked, 1);
+  background: linear-gradient(
+    to bottom,
+    var(--color-page),
+    color-mix(in srgb, var(--color-page) 48%, transparent) 25%,
+    transparent 50%,
+    transparent 91%,
+    var(--color-page) 100%
+  );
+}
+
+.landing-track,
+.landing-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+}
+.landing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  position: relative;
+  scroll-margin-top: 0;
+}
+/* A hidden address bar must not expose the next dock. The final set of
+   actions also needs to fit above an expanded toolbar on direct arrival. */
+.landing:not(:last-child) {
+  min-height: 100lvh;
+}
+/* Leave space around the keyboard outline. When the bottom row sticks to the
+   viewport, a field also needs to clear the row and its safe-area inset. */
+.landing :where(a, button, input, select) {
+  scroll-margin-block: calc(0.625rem + var(--spacing-safe-top)) calc(0.625rem + var(--spacing-safe-bottom));
+}
+.landing:has(.landing-dock) .landing-content :where(input, select) {
+  scroll-margin-block-end: calc(6rem + var(--spacing-safe-bottom));
+}
+.landing-column,
+.landing-next {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+}
+.landing-column {
+  flex: 1;
+  padding-top: calc(2rem + var(--spacing-safe-top));
+  padding-bottom: clamp(10rem, 32svh, 30rem);
+}
+.landing:first-child .landing-column {
+  padding-top: calc(var(--spacing-nav) + var(--spacing-safe-top) + 1rem);
+}
+.landing-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.landing-content::before,
+.landing-dock::before,
+.landing-next::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  pointer-events: none;
+  inset: -1.5rem auto -3rem 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+.landing-content::before {
+  top: -3rem;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-page) 95%, transparent) 3rem,
+    color-mix(in srgb, var(--color-page) 95%, transparent) calc(100% - 3.2rem),
+    transparent
+  );
+}
+.landing-column:has(.landing-dock) {
+  padding-bottom: 0;
+}
+.landing-dock,
+.landing-next {
+  /* The following section's sky extends into the bottom gutter on short
+     phones. Keep that transparent padding behind these touch targets. */
+  z-index: 1;
+  isolation: isolate;
+  position: relative;
+  margin-top: auto;
+  padding-top: 1rem;
+  padding-bottom: calc(var(--spacing-safe-bottom) + 1rem);
+}
+.landing-next {
+  align-items: flex-start;
+}
+/* Only pin actions on the opening screen. Incoming controls follow their
+   fields, so a partially visible section cannot cover the one above it. */
+:where(.landing:first-child) .landing-dock:where(:not(:has([role='status'], input))) {
+  position: sticky;
+  bottom: 0;
+}
+.landing-dock::before,
+.landing-next::before {
+  top: -1.25rem;
+  bottom: 0;
+  /* Keep the first line legible even when the controls grow to several rows. */
+  background: linear-gradient(to bottom, transparent, var(--color-page) min(46%, 2.5rem));
+}
+.landing:has(.landing-dock) .landing-next {
+  display: none;
+}
+/* On small portrait screens, preserve room between the controls for the courier. */
+@media (max-width: 30rem) and (max-height: 47rem) {
+  .landing:first-child .landing-column {
+    padding-top: calc(var(--spacing-nav) + var(--spacing-safe-top));
+  }
+  .landing-content {
+    gap: 1rem;
+  }
+  .landing-dock {
+    padding-bottom: calc(var(--spacing-safe-bottom) + 0.75rem);
+  }
+  .landing-column {
+    padding-top: calc(1.25rem + var(--spacing-safe-top));
+  }
+}
+
+/* Match River's media query. Wide phones keep the landscape beside the cards. */
+@media (min-width: 56.25rem), (min-width: 30rem) and (min-aspect-ratio: 4/3) {
+  .river img {
+    width: min(26vw, 40vh);
+    left: 65.5%;
+    top: 65%;
+    transform: translate(-50%, -45%);
+  }
+  .river::after {
+    opacity: var(--docked, 1);
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-page) 86%, transparent),
+        transparent 16%,
+        transparent 86%,
+        color-mix(in srgb, var(--color-page) 60%, transparent)
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-page) 94%, transparent),
+        color-mix(in srgb, var(--color-page) 88%, transparent) 28%,
+        color-mix(in srgb, var(--color-page) var(--river-tint, 79%), transparent) var(--river-edge, 43%),
+        transparent 62%
+      );
+  }
+  .landing-stage {
+    justify-content: center;
+  }
+  .landing .landing-column,
+  .landing:first-child .landing-column {
+    margin: 0;
+    flex: initial;
+    width: 44%;
+    max-width: 32.75rem;
+    padding-block: calc(var(--spacing-nav) + 1.5rem) 6.25rem;
+  }
+  .landing-content::before,
+  .landing-next::before,
+  .landing-dock::before {
+    display: none;
+  }
+  .landing-dock {
+    position: static;
+    padding: 1.85rem 0 0;
+  }
+  .landing .landing-next,
+  .landing:has(.landing-dock) .landing-next {
+    display: flex;
+    position: absolute;
+    bottom: 1.9rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .landing-content {
+    gap: 1.8rem;
+  }
+}
+@media (min-width: 56.25rem) and (min-height: 40.01rem) {
+  .landing:last-child:not(:first-child) .landing-column {
+    position: sticky;
+    top: calc(0.75rem - var(--spacing-nav));
+  }
+}
+@media (max-height: 47rem) and (min-width: 56.25rem) {
+  .landing .landing-column,
+  .landing:first-child .landing-column {
+    max-width: 28rem;
+    padding-block: calc(var(--spacing-nav) + 1rem) 4.75rem;
+  }
+  .landing .landing-next,
+  .landing:has(.landing-dock) .landing-next {
+    bottom: 0.75rem;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-height: 40rem) and (min-width: 30rem) {
+  /* Here the text reaches halfway across the screen, over the moon and the water. */
+  .river::after {
+    --river-tint: 88%;
+    --river-edge: 50%;
+  }
+  .landing .landing-column,
+  .landing:first-child .landing-column {
+    width: 49%;
+    max-width: 23rem;
+    padding-block: 1.5rem 1.75rem;
+  }
+  .landing:first-child .landing-column {
+    padding-top: calc(var(--spacing-safe-top) + var(--spacing-nav));
+  }
+  .landing-content {
+    gap: 0.9rem;
+  }
+  .landing .landing-next,
+  .landing:has(.landing-dock) .landing-next {
+    position: relative;
+    bottom: auto;
+    padding-bottom: 1.2rem;
+  }
+  .landing-dock {
+    padding-top: 1rem;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-height: 27rem) and (min-width: 30rem) {
+  .landing .landing-column,
+  .landing:first-child .landing-column {
+    padding-bottom: 0.75rem;
+  }
+  .landing .landing-column {
+    padding-top: 0.5rem;
+  }
+  .landing:first-child .landing-column {
+    padding-top: calc(var(--spacing-nav) + var(--spacing-safe-top));
+  }
+  .landing .landing-dock {
+    padding-top: 0.6rem;
+  }
+}
+
+/* The measured section stays in ordinary document flow. Its track extends
+   a little way into the water on either side. Native sticky positioning
+   holds each end while the ship carries the cards to and from shore. */
+@media (prefers-reduced-motion: no-preference) {
+  main[data-crossing] {
+    /* Rotating cards may briefly project beyond a narrow gutter. Keep
+       native sticky positioning and the page's hit area at viewport width. */
+    overflow-x: clip;
+    pointer-events: none;
+  }
+  main[data-crossing] .landing-track {
+    --approach: 0px;
+    --departure: 0px;
+    margin-block: calc(-1 * var(--approach)) calc(-1 * var(--departure));
+  }
+  main[data-crossing] .landing:not(:first-child) .landing-track {
+    --approach: 36svh;
+  }
+  main[data-crossing] .landing:not(:last-child) .landing-track {
+    --departure: 36svh;
+  }
+  main[data-crossing] .landing-track::before,
+  main[data-crossing] .landing-track::after {
+    content: '';
+    flex: none;
+    height: var(--approach);
+  }
+  main[data-crossing] .landing-track::after {
+    height: var(--departure);
+  }
+  main[data-crossing] .landing-stage {
+    /* The extra space when a toolbar disappears belongs to the track.
+       Only a truly tall drawer or text at larger sizes needs to move. */
+    flex: none;
+    min-height: 100svh;
+    position: sticky;
+    top: calc(-1 * var(--overrun, 0px));
+    bottom: calc(100% - 100svh - var(--overrun, 0px));
+  }
+  main[data-crossing] .landing:not([data-away]) :is(.landing-content, .landing-next > *, .landing-dock > *) {
+    pointer-events: auto;
+  }
+  main[data-crossing] .landing[data-away='far'] .landing-stage {
+    opacity: 0;
+  }
+  main[data-crossing] .landing[data-away='near'] .landing-content::before {
+    opacity: var(--veil);
+  }
+  main[data-crossing] .landing[data-away='near'] :is(.landing-dock, .landing-next) {
+    opacity: var(--actions);
+    translate: 0 calc(1.5rem * (1 - var(--actions)));
+  }
+  /* The deck takes flight independently of its heading and labels. */
+  .landing[data-away='near'] .landing-content > :not(.deck-panel),
+  .landing[data-away='near'] .deck-panel > p,
+  .landing[data-away='near'] .deck-lineup > header,
+  .landing[data-away='near'] .deck-lineup li > p,
+  .landing[data-away='near'] .card-elixir {
+    opacity: var(--copy);
+    translate: 0 calc(-0.9rem * (1 - var(--copy)));
+  }
+  .landing[data-away='near'] .deck-lineup li > p,
+  .landing[data-away='near'] .card-elixir {
+    opacity: var(--labels);
+  }
+  .landing[data-away='near'] .deck-lineup li,
+  .landing[data-away='near'] .deck-choice .card-ribbon > :not(.sr-only) {
+    transform: var(--flight);
+    opacity: var(--face);
+  }
+  /* At the clock the two rows unfold in sequence and deal from the right. */
+  .landing.collection[data-away='near'] .landing-content > section:first-child,
+  .landing.delivery[data-away='near'] .landing-content > label {
+    opacity: 1;
+    translate: none;
+  }
+  .landing.collection[data-away='near'] section:first-child > :not(ul),
+  .landing.delivery[data-away='near'] :is(.deck-choice select, .deck-choice > svg) {
+    opacity: var(--copy);
+  }
+  .landing.collection[data-away='near'] section:first-child li {
+    opacity: var(--unfold);
+    transform-origin: 95% 50%;
+    transform: translateX(calc(0.7rem * (1 - var(--unfold))))
+      scale(calc(0.7 + 0.3 * var(--unfold)), calc(0.45 + 0.55 * var(--unfold)));
+  }
+  .landing.collection[data-away='near'] .card-ribbon > :not(.sr-only) {
+    opacity: var(--deal, 1);
+    transform: translateX(calc(76% * (1 - var(--deal, 1)))) rotate(calc(8deg * (1 - var(--deal, 1))));
+  }
+  .landing.delivery[data-away='near'] .landing-content > label {
+    color: color-mix(in srgb, currentColor calc(100% * var(--copy)), transparent);
+  }
+  .landing.delivery[data-away='near'] .landing-content > div:last-child {
+    opacity: var(--actions);
+    translate: calc(1.45rem * (1 - var(--actions))) 0;
+  }
+}
+
+/* One control covers the courier and its caption. It lives below the app
+   controls, so fields and the deck drawer always win a tap. */
+.helm {
+  contain: layout paint;
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: clip;
+}
+.helm[data-course] {
+  visibility: visible;
+}
+.helm[data-course='bridge'] .island-course,
+.helm[data-course='island'] .bridge-course,
+.helm[data-sailing] .course-start,
+.helm[data-sailing] .course-resume,
+.helm:not([data-sailing]) .course-pause,
+.helm:not([data-sailing]) .course-stop {
+  display: none;
+}
+.helm .courier-control {
+  position: absolute;
+  pointer-events: auto;
+  left: var(--ship-x);
+  top: var(--ship-y);
+  width: var(--ship-width);
+  height: var(--ship-height);
+  transform: translate(-50%, -100%);
+  border-radius: var(--radius-panel);
+  cursor: pointer;
+  padding: 0;
+}
+.helm .courier-control:focus-visible {
+  outline: none;
+}
+.helm .courier-control:focus-visible .course-label {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-badge);
+}
+.course-label {
+  font-family: var(--font-heading);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-small--line-height);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  min-width: 6rem;
+  color: var(--color-ink);
+  text-shadow: 0 1px 5px var(--color-page);
+  left: calc(50% + (1 - var(--passage)) * (100vw - var(--ship-x) - 4.25rem));
+  top: calc(100% - (1 - var(--passage)) * 4svh + var(--passage) * (92svh - var(--ship-y)));
+  transform: translate(-50%, -50%);
+}
+.course-label::before {
+  content: '';
+  grid-area: 1/1;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -0.75rem -1.7rem;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--color-page) 90%, transparent) 5%,
+    color-mix(in srgb, var(--color-page) 76%, transparent) 31%,
+    transparent 70%
+  );
+}
+.course-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  grid-area: 1/1;
+  opacity: clamp(0, 2.5 - var(--passage) * 4, 1);
+  translate: 0 calc(-0.75rem * var(--passage));
+}
+.course-travel {
+  grid-area: 1/1;
+  display: grid;
+  gap: 0.5rem;
+  opacity: clamp(0, var(--passage) * 4 - 1.5, 1);
+  translate: 0 calc(0.75rem * (1 - var(--passage)));
+}
+.helm[data-sailing] .course-travel {
+  opacity: 1;
+  translate: none;
+}
+.course-line {
+  position: relative;
+}
+.course-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% * var(--sailed));
+  width: 0.3rem;
+  height: 0.3rem;
+  background: var(--color-accent);
+  transform: translate(-50%, -40%) rotate(45deg);
+  box-shadow: 0 0 0.75rem var(--color-fire);
+}
+.course-line,
+.course-line::before {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--color-outline);
+}
+.course-line::before {
+  content: '';
+  background: var(--color-accent);
+  transform: scaleX(var(--sailed));
+  transform-origin: left;
+}
+main[data-crossing] {
+  position: relative;
+  z-index: 1;
+}
+main[data-crossing] .landing[data-away='near'] :is(.landing-content, .landing-next > *, .landing-dock > *) {
+  pointer-events: var(--available);
+}
+@media (min-width: 56.25rem), (min-width: 30rem) and (min-aspect-ratio: 4/3) {
+  .course-label {
+    left: 50%;
+    top: calc(100% + (1 - var(--passage)) * min(9svh, 6rem) + var(--passage) * (92svh - var(--ship-y)));
+    font-size: var(--text-label);
+  }
+}
+@media (min-width: 30rem) and (min-height: 40rem) and (max-width: 56.24rem) and (max-aspect-ratio: 4/3) {
+  .course-label {
+    left: calc(50% + (1 - var(--passage)) * (100vw - var(--ship-x) - 17vw));
+  }
+}
+
+/* A compact native picker has no room for its ribbon at rest. Reserve
+   absolute positions for the eight faces so they still reach the picker. */
+@media (max-height: 43.75rem) and (prefers-reduced-motion: no-preference) {
+  main[data-crossing] .deck-choice > span {
+    display: block;
+    visibility: hidden;
+  }
+  main[data-crossing] .landing[data-away='near'] .deck-choice > span {
+    visibility: visible;
+    opacity: var(--lift);
+  }
+}
