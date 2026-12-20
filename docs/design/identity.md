@@ -95,7 +95,11 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 The river follows native scrolling in either direction. Separate distances for
 sky, ridge, shore and foreground give a sense of depth. On phones with scroll
 timelines the next section arrives above the mast. Opening a long list holds the
-boat at the bridge. The courier is visible even while the scenery loads. A
+boat at the bridge. Keyboard focus keeps the controls in document order without
+the sliding entrance. Check Tab and Shift+Tab through an expanded collection and
+the sender with a phone viewport. Focus rings should clear the bottom actions.
+
+The courier is visible even while the scenery loads. A
 successful copy or share sends a spark to the lighthouse. Reduced motion uses a
 still view of each place without idle bobbing or parallax. Keep content readable
 even if the scenery cannot load. Use ease-out for controls and ease-spring for

@@ -45,6 +45,14 @@
   position: relative;
   scroll-margin-top: 0;
 }
+/* Leave space around the keyboard outline. When the bottom row sticks to the
+   viewport, a field also needs to clear the row and its safe-area inset. */
+.landing :where(a, button, input, select) {
+  scroll-margin-block: calc(0.625rem + var(--spacing-safe-top)) calc(0.625rem + var(--spacing-safe-bottom));
+}
+.landing:has(.landing-dock) .landing-content :where(input, select) {
+  scroll-margin-block-end: calc(6rem + var(--spacing-safe-bottom));
+}
 .landing-column,
 .landing-next {
   display: flex;
@@ -268,10 +276,13 @@
     animation-range: entry 66% entry 80%;
   }
 
-  /* Focus must always reveal a control, including when tabbing between stops. */
-  .landing :is(.landing-content, .landing-dock, .landing-next):has(:focus-visible) {
-    opacity: 1 !important;
-    pointer-events: auto !important;
+  /* Tab and Shift+Tab follow the document. An approaching section could
+     otherwise cover the previous control or move the focused row offscreen. */
+  .river[data-sailing]
+    ~ main:has(:focus-visible)
+    .landing[data-mooring]
+    :is(.landing-content, .landing-dock, .landing-next) {
+    animation: none;
   }
   /* Leave the upcoming controls below the fold until departure. This lets
      keyboard focus scroll to the next landing instead of layering two decks. */
