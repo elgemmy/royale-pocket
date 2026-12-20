@@ -1,0 +1,43 @@
+# The Royal Crossing artwork
+
+These are the editable originals for the little courier, the river, and fourteen
+inventory illustrations. The drawings, lighting, texture and terrain come from
+the Python sources in this directory. They need no external image inputs.
+The app uses the rendered files in `public/river` directly. Python is optional.
+
+## Rebuild
+
+From the repository root, use a Python 3.12 environment. The reference render
+used Python 3.12.14 with the Pillow wheel containing libwebp 1.6.0.
+
+```sh
+python3 -m venv /tmp/pocket-art
+/tmp/pocket-art/bin/python -m pip install -r art/river/requirements.txt
+export RIVER_OUT=/tmp/pocket-render
+for layer in weather banks courier cards mark; do
+  /tmp/pocket-art/bin/python -B "art/river/$layer.py" || exit 1
+done
+diff -qr public/river "$RIVER_OUT"
+```
+
+Omit `RIVER_OUT` to replace the app's plates. Encoded bytes can change with
+different numerical libraries or codecs. Seeds are fixed within each drawing.
+Run the scripts separately so each starts with a fresh random stream.
+
+## Compose a new scene
+
+- `weather.py` draws a sky, a separate moon, a distant mountain range and a
+  greyscale current texture. Morning uses a clear sun drawn by the app.
+- `banks.py` draws the near bank in one continuous 5260 × 520 coordinate space.
+  The castle, twin clocks and lighthouse are centred near x = 1694, 3072 and 4450. The lamp sits at (4450, 88). Align the lower edge with the waterline.
+  The shallows are a separate repeating foreground.
+- `courier.py` builds a 470 × 350 transparent vessel. The keel touches the lower
+  edge. Place it in front of the reflected scenery. Its cargo is eight cards.
+- `cards.py` draws objects for the local catalogue in an 8∶9 frame. Put names
+  and elixir labels in the UI for readability and translation.
+- `mark.py` draws the crown and two wakes for browser and home-screen icons.
+- `paint.py` holds the shared drawing tools and the smaller outputs in `small/`.
+  Smaller plates have the same logical coordinates as the large ones.
+
+The live composition, reflection and motion code is in `src/features/crossing`.
+Static images convey no required navigation or player information.
