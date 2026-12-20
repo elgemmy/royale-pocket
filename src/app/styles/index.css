@@ -5,7 +5,33 @@
 
 /* The app root is a column, so the footer sits at the bottom of short pages. */
 #root {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+}
+
+/* A little clear sky behind the controls when the moon rides high. */
+@media (min-aspect-ratio: 4/3) {
+  .site-header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0 0 -2rem;
+    background: linear-gradient(
+      var(--color-page) 0%,
+      color-mix(in srgb, var(--color-page) 64%, transparent) 40%,
+      transparent
+    );
+  }
+}
+@media (max-width: 22.25rem) {
+  .site-brand {
+    font-size: var(--text-label);
+    gap: 0.25rem;
+  }
+  .site-brand svg {
+    width: 1.5rem;
+  }
 }

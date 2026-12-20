@@ -1,13 +1,13 @@
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
-import { Button, Container, Icon } from '@/design-system';
+import { Button, Icon } from '@/design-system';
 import { usePageClock } from '@/features/strip/application/useStrip';
 import { type LaunchCard } from '@/features/strip/domain/strip';
 import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { HandoffStatus } from '@/features/strip/presentation/HandoffStatus';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StorageNotice } from '@/features/strip/presentation/StorageNotice';
-import { ThumbBar } from '@/features/strip/presentation/ThumbBar';
+import { Landing } from '@/features/crossing';
 
 type DeckPageAction =
   | { kind: 'make-ready'; isReady: boolean; onMakeReady: () => void }
@@ -55,51 +55,53 @@ export function DeckPage({ name, cards, sent, line, action, onPlay, message, sto
   );
 
   return (
-    <Container className="flex flex-col gap-6 pt-[calc(var(--spacing-nav)+var(--spacing-safe-top))] pb-60 md:gap-8 md:pb-24">
+    <Landing
+      dock={
+        <div className="flex flex-col gap-2">
+          {handoffAfter !== null && <HandoffStatus cards={cards} secondsAfterOpen={handoffAfter} />}
+          {message && (
+            <p role="status" className="text-small text-ink-soft">
+              {message}
+            </p>
+          )}
+          <div className="deck-actions flex flex-wrap items-center gap-3">
+            <PlayLink
+              cards={cards}
+              label="Play this deck"
+              onPlay={() => {
+                setHandoffAfter(secondsOpen());
+                onPlay?.();
+              }}
+              className="flex-auto px-3 sm:px-7 md:flex-none"
+            />
+            {action.kind === 'make-ready' ? (
+              <Button
+                variant="subtle"
+                size="lg"
+                disabled={action.isReady}
+                onClick={action.onMakeReady}
+                className="flex-auto px-3 sm:px-7 md:flex-none"
+              >
+                {action.isReady ? 'Ready' : 'Make ready'}
+              </Button>
+            ) : (
+              <Button
+                variant="subtle"
+                size="lg"
+                disabled={action.kept}
+                onClick={action.onKeep}
+                className="flex-auto px-3 sm:px-7 md:flex-none"
+              >
+                {action.kept ? 'Kept' : 'Keep'}
+              </Button>
+            )}
+          </div>
+        </div>
+      }
+    >
       <title>{`${name} · Royale Pocket`}</title>
       <StorageNotice problem={storage.problem} saveFailed={storage.saveFailed} />
       <DeckHero label={label} line={line} name={name} cards={cards} />
-
-      <ThumbBar>
-        {handoffAfter !== null && <HandoffStatus cards={cards} secondsAfterOpen={handoffAfter} />}
-        {message && (
-          <p role="status" className="text-small text-ink-soft">
-            {message}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <PlayLink
-            cards={cards}
-            label="Play this deck"
-            onPlay={() => {
-              setHandoffAfter(secondsOpen());
-              onPlay?.();
-            }}
-            className="flex-auto md:flex-none"
-          />
-          {action.kind === 'make-ready' ? (
-            <Button
-              variant="subtle"
-              size="lg"
-              disabled={action.isReady}
-              onClick={action.onMakeReady}
-              className="flex-auto md:flex-none"
-            >
-              {action.isReady ? 'Ready' : 'Make ready'}
-            </Button>
-          ) : (
-            <Button
-              variant="subtle"
-              size="lg"
-              disabled={action.kept}
-              onClick={action.onKeep}
-              className="flex-auto md:flex-none"
-            >
-              {action.kept ? 'Kept' : 'Keep'}
-            </Button>
-          )}
-        </div>
-      </ThumbBar>
-    </Container>
+    </Landing>
   );
 }

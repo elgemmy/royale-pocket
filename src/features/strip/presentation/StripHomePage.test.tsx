@@ -48,7 +48,7 @@ describe('StripHomePage', () => {
     document.removeEventListener('click', blockNavigation);
   });
 
-  it('opens on the Ready deck with one tap to play, and two plain recent rows under it', () => {
+  it('opens on the Ready deck with one tap to play, and two recent deck previews under it', () => {
     renderHome();
 
     expect(readyName()).toBe('2.6 Hog Cycle');

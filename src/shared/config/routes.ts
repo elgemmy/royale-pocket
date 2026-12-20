@@ -30,4 +30,8 @@ export function playPath(query: string): string {
 /** In-page anchors on the landing page that the site navigation also points to. */
 export const anchors = {
   howItWorks: 'one-deck',
+  howToSend: 'pass-it-on',
+  ready: 'ready',
+  decks: 'decks',
+  send: 'send',
 } as const;

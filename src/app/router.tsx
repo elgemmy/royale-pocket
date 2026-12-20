@@ -8,8 +8,8 @@ import { IncomingDeckPage, SavedDeckPage, ShareDeckPage, StripHomePage } from '@
 import { routes } from '@/shared/config/routes';
 
 /*
-  The prototype opens straight on the strip: no sign-in, no welcome screen. The marketing page moves to
-  /welcome, and its sign-in and get-started links lead into the strip instead of a "coming soon" page.
+  Open straight on the Ready deck. The guide is at /welcome. Keep any older account links
+  pointing at the launcher.
 */
 export const router = createBrowserRouter([
   {

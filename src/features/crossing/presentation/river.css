@@ -245,25 +245,27 @@
 
 /* In portrait, bring the next deck in above the mast instead of dragging a panel
    over the ship. Follow the real section, including an expanded collection.
+   Entry ends when the section fills the screen. A range based on the full
+   section height would move Recent off screen as the drawer grows.
    Unsupported timelines, a paused trip and reduced motion use plain scrolling. */
-@supports (animation-range: entry-crossing 50%) and (animation-timeline: view()) {
+@supports (animation-range: entry 50%) and (animation-timeline: view()) {
   .river[data-sailing] ~ main .landing[data-mooring] {
     view-timeline: --landing block;
   }
   .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-content {
     animation: approach auto linear both;
     animation-timeline: --landing;
-    animation-range: entry-crossing 0% entry-crossing 100%;
+    animation-range: entry 0% entry 100%;
   }
   .river[data-sailing] ~ main .landing[data-mooring]:not(:last-child) :is(.landing-dock, .landing-next) {
     animation: leave-dock auto linear both;
     animation-timeline: --landing;
-    animation-range: exit-crossing 0% exit-crossing 11%;
+    animation-range: exit 0% exit 11%;
   }
   .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-dock {
     animation: leave-dock auto linear reverse both;
     animation-timeline: --landing;
-    animation-range: entry-crossing 66% entry-crossing 80%;
+    animation-range: entry 66% entry 80%;
   }
 
   /* Focus must always reveal a control, including when tabbing between stops. */

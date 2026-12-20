@@ -18,9 +18,13 @@ for layer in weather banks courier cards mark; do
   /tmp/pocket-art/bin/python -B "art/river/$layer.py" || exit 1
 done
 diff -qr public/river "$RIVER_OUT"
+cmp public/favicon.png "$RIVER_OUT/crown.png"
+cmp public/apple-touch-icon.png "$RIVER_OUT/touch.png"
 ```
 
-Omit `RIVER_OUT` to replace the app's plates. Encoded bytes can change with
+Omit `RIVER_OUT` to replace the app's plates. If you redraw the crest, also
+copy `public/river/crown.png` to `public/favicon.png` and `public/river/touch.png`
+to `public/apple-touch-icon.png` for existing bookmarks. Encoded bytes can change with
 different numerical libraries or codecs. Seeds are fixed within each drawing.
 Run the scripts separately so each starts with a fresh random stream.
 
