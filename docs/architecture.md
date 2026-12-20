@@ -57,6 +57,11 @@ bank and ridge are prepared once per scene size. No animation samples pixels
 from the displayed canvas. On a phone, test slow swipes, rapid reversals, a
 toolbar change, rotation and the software keyboard in the sender.
 
+If a keyboard resizes the layout, earlier landings can shrink enough to
+push the focused field above the viewport. A separate observer on the same
+stable box keeps the form, or just the field on a short screen, in view.
+It works independently of artwork loading and never listens to scroll.
+
 Pausing preserves the current frame. Switching routes reuses the loaded paintings.
 Switching theme or crossing a resolution breakpoint loads the relevant set.
 Only the drawing pass runs per frame. The component tree owns the controls and

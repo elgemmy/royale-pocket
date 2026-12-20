@@ -1,8 +1,9 @@
 import './river.css';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { useBreakpointUp, useMediaQuery, useReducedMotion, useTheme } from '@/design-system';
+import { keepFieldInView } from '@/features/crossing/application/fieldPosition';
 import { startVoyage } from '@/features/crossing/application/voyage';
 
 interface RiverProps {
@@ -21,6 +22,11 @@ export function River({ defaultMile, paused, page, forward }: RiverProps) {
   const horizontal = useMediaQuery('(min-width: 30rem) and (min-aspect-ratio: 4/3)');
   const compact = small && !horizontal;
   const still = useReducedMotion() || paused;
+  // Focus support works even when an image fails to load or motion is off.
+  useEffect(() => {
+    if (canvas.current && typeof ResizeObserver !== 'undefined') return keepFieldInView(canvas.current);
+  }, []);
+
   useLayoutEffect(() => {
     const main = document.getElementById('main');
     const scene = canvas.current;
