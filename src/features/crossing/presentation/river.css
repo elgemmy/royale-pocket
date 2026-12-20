@@ -112,7 +112,8 @@
 .landing-next {
   align-items: flex-start;
 }
-.landing-dock {
+/* Long handoff messages and manual links need room to scroll below the cards. */
+.landing-dock:where(:not(:has([role='status'], input))) {
   position: sticky;
   bottom: 0;
 }
@@ -120,7 +121,8 @@
 .landing-next::before {
   top: -1.25rem;
   bottom: 0;
-  background: linear-gradient(to bottom, transparent, var(--color-page) 46%);
+  /* Keep the first line legible even when the controls grow to several rows. */
+  background: linear-gradient(to bottom, transparent, var(--color-page) min(46%, 2.5rem));
 }
 .landing:has(.landing-dock) .landing-next {
   display: none;
