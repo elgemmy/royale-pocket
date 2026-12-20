@@ -100,6 +100,7 @@ export function startVoyage(
         stages.measure(view.still, height);
       }
       const { still } = view;
+      stages.alignFocus();
       pilot?.step(now);
       const mile = position(now);
       if (layoutPending || mile !== lastMile || (!still && now - last >= 1000 / 24)) {

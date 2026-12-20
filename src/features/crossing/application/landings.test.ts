@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { riverView } from '@/features/crossing/domain/course';
 
@@ -35,10 +35,48 @@ function setup() {
   const show = (mile: number) => {
     stops.show(riverView(390, 844, true, mile), mile);
   };
-  return { river, main, harbour: harbour.section, sender: sender.section, hand, ribbon, stops, show };
+  return { river, canvas, main, harbour: harbour.section, sender: sender.section, hand, ribbon, stops, show };
 }
 
 describe('the handover at a landing', () => {
+  it.each([826, 1379])(
+    'aligns the last link before the camera moves, starting at scroll offset %i',
+    (scrollY) => {
+      const { main, canvas, harbour, stops } = setup();
+      const row = document.createElement('button');
+      const next = document.createElement('div');
+      const link = document.createElement('a');
+      next.className = 'landing-next';
+      link.tabIndex = 0;
+      next.append(link);
+      harbour.append(row, next);
+      document.body.append(main);
+      Object.defineProperty(canvas, 'clientHeight', { value: 640 });
+      harbour.getBoundingClientRect = () => new DOMRect(0, 640 - scrollY, 360, 1096.5);
+      const scroll = vi.fn();
+      vi.stubGlobal('scrollTo', scroll);
+      vi.stubGlobal('scrollY', scrollY);
+      try {
+        stops.measure(false, 640);
+        link.focus();
+        expect(scroll).not.toHaveBeenCalled();
+        stops.alignFocus();
+        expect(scroll).toHaveBeenCalledWith({ top: 1096.5, behavior: 'instant' });
+        stops.alignFocus();
+        expect(scroll).toHaveBeenCalledOnce();
+        if (scrollY === 826) {
+          row.focus();
+          stops.alignFocus();
+          expect(scroll).toHaveBeenCalledOnce();
+        }
+      } finally {
+        stops.dispose();
+        main.remove();
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
   it('moves each existing card on a reversible path and releases the page when paused', () => {
     const { river, main, harbour, sender, hand, stops, show } = setup();
     try {

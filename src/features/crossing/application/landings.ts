@@ -109,7 +109,9 @@ export function landings(main: HTMLElement, canvas: HTMLCanvasElement) {
   let stops: ReturnType<typeof collect>[] = [];
   const river = canvas.parentElement;
   let docked = -1;
+  let focused: HTMLElement | null = null;
   const clear = () => {
+    focused = null;
     delete main.dataset.crossing;
     river?.style.removeProperty('--docked');
     docked = -1;
@@ -138,32 +140,35 @@ export function landings(main: HTMLElement, canvas: HTMLCanvasElement) {
     }
     for (const stop of stops) stop.show(v, mile);
   }
-  // Tab may scroll a control into the *extended* track before the browser
-  // applies :focus-visible. After native focus, align that end of the actual
-  // landing. Inside a long list leave the browser's own position alone.
-  let frame = 0;
+  // WebKit can deliver focus before scrolling the link at the end of a
+  // long drawer. Resolve it in the same frame as the camera, before the
+  // extended sticky track can be mistaken for a journey downstream.
   function focus(event: FocusEvent) {
-    const input = event.target;
-    if (!stops.length || !(input instanceof HTMLElement)) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (input !== document.activeElement || !input.matches(':focus-visible')) return;
-      const berth = input.closest<HTMLElement>('[data-mooring]');
-      if (!berth) return;
-      const rect = berth.getBoundingClientRect();
-      const bottom = rect.bottom - canvas.clientHeight;
-      if (rect.top > 0.5 || bottom < -0.5) {
-        window.scrollTo({ top: window.scrollY + (rect.top > 0 ? rect.top : bottom), behavior: 'instant' });
-      }
-    });
+    focused = event.target instanceof HTMLElement ? event.target : null;
+  }
+  function alignFocus() {
+    const input = focused;
+    focused = null;
+    if (!input || !stops.length || input !== document.activeElement || !input.matches(':focus-visible'))
+      return;
+    const berth = input.closest<HTMLElement>('[data-mooring]');
+    if (!berth) return;
+    const rect = berth.getBoundingClientRect();
+    const bottom = rect.bottom - canvas.clientHeight;
+    // Keep the link on shore even if native focus has not scrolled yet.
+    // For ordinary items inside the drawer, preserve the browser's position.
+    const shift = input.closest('.landing-next') ? bottom : Math.max(0, rect.top) + Math.min(0, bottom);
+    if (Math.abs(shift) > 0.5) {
+      window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' });
+    }
   }
   main.addEventListener('focusin', focus);
   return {
     measure,
     show,
+    alignFocus,
     dispose() {
       clear();
-      cancelAnimationFrame(frame);
       main.removeEventListener('focusin', focus);
     },
   };
