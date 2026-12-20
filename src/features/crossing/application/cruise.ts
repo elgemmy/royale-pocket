@@ -16,6 +16,7 @@ export function cruise(control: HTMLElement, main: HTMLElement) {
   let next: Mooring | undefined;
   let targetMile = -1;
   let previous = -1;
+  let pressedToStop = false;
 
   function stop() {
     trip = undefined;
@@ -23,6 +24,12 @@ export function cruise(control: HTMLElement, main: HTMLElement) {
     delete control.dataset.sailing;
   }
   function click(event: MouseEvent) {
+    // A held finger or slow frame can leave a sizeable gap between
+    // contact and click. The release completes the stop, never a new trip.
+    if (pressedToStop && event.detail > 0) {
+      pressedToStop = false;
+      return;
+    }
     if (trip) {
       stop();
       return;
@@ -34,6 +41,11 @@ export function cruise(control: HTMLElement, main: HTMLElement) {
     control.dataset.sailing = 'true';
   }
   function interrupt(event: Event) {
+    if (event.type === 'pointerdown') {
+      pressedToStop = !!trip && event.target instanceof Node && control.contains(event.target);
+      if (trip) stop();
+      return;
+    }
     if (!trip) return;
     if (
       event.target instanceof Node &&

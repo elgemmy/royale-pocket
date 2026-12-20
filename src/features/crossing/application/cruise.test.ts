@@ -85,6 +85,43 @@ describe('an optional trip on the courier', () => {
       pilot.dispose();
     }
   });
+  it('pauses under the finger and ignores the delayed click on release', () => {
+    const { pilot, control, present } = rig();
+    const label = document.createElement('span');
+    control.append(label);
+    try {
+      present(0);
+      control.click();
+      pilot.step(100);
+      pilot.step(1200);
+      const position = window.scrollY;
+      label.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      pilot.step(1900);
+      expect(window.scrollY).toBe(position);
+      expect(control.dataset.sailing).toBeUndefined();
+      label.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(control.dataset.sailing).toBeUndefined();
+      label.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      label.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(control.dataset.sailing).toBe('true');
+    } finally {
+      pilot.dispose();
+    }
+  });
+  it('keeps keyboard activation available after a cancelled touch', () => {
+    const { pilot, control, present } = rig();
+    try {
+      present(0);
+      control.click();
+      control.dispatchEvent(new Event('pointerdown'));
+      control.dispatchEvent(new Event('pointercancel'));
+      expect(control.dataset.sailing).toBeUndefined();
+      control.click();
+      expect(control.dataset.sailing).toBe('true');
+    } finally {
+      pilot.dispose();
+    }
+  });
   it('cancels the trip and removes the control for still views and teardown', () => {
     const { pilot, present, control, scroll } = rig();
     present(0);
