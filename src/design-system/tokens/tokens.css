@@ -167,6 +167,9 @@
   --color-sheen: #89bedd;
   --color-wake: #a6d9fd;
   --color-fire: #ffb950;
+  --color-rigging: #0c1622;
+  --color-brass: #bb8548;
+  --color-ensign: #a13424;
   --color-card-veil: #08121c;
 }
 
@@ -209,6 +212,9 @@
     --color-sheen: #f8eaca;
     --color-wake: #ffe7bf;
     --color-fire: #ffe290;
+    --color-rigging: #172f42;
+    --color-brass: #926436;
+    --color-ensign: #b83e28;
     --color-card-veil: #f9f8ef;
 
     --color-hill: #ece8f7;

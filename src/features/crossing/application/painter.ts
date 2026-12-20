@@ -1,38 +1,37 @@
+import { beacon, answerLight, type Feedback } from '@/features/crossing/application/lights';
+import { channel, hour, silvering, wildlife } from '@/features/crossing/application/channel';
+import { createRig } from '@/features/crossing/application/rig';
+import { ferry } from '@/features/crossing/application/wake';
 import type { Plates } from '@/features/crossing/data/plates';
 import { riverView, type RiverView } from '@/features/crossing/domain/course';
 
-type Brush = CanvasRenderingContext2D;
+import { clear, colours, spot, type Brush, type Paint } from '@/features/crossing/application/pigment';
 
-function colours() {
-  const tokens = getComputedStyle(document.documentElement);
-  const read = (key: string) => tokens.getPropertyValue('--color-' + key).trim();
-  return {
-    page: read('page'),
-    halo: read('moon-halo'),
-    water: read('water'),
-    sheen: read('sheen'),
-    mist: read('mist'),
-    wake: read('wake'),
-    fire: read('fire'),
-  };
-}
-type Paint = ReturnType<typeof colours>;
-
-// Canvas interpolates through transparent black unless the zero-alpha stop
-// retains the original token's colour. This matters most around the morning sun.
-function clear(colour: string) {
-  return colour + (colour.length === 4 ? '0' : '00');
-}
-
-function spot(ctx: Brush, x: number, y: number, r: number, c: string, alpha: number) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, r);
-  light.addColorStop(0, c);
-  light.addColorStop(1, clear(c));
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = light;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  ctx.restore();
+/** Crop panoramic plates before scaling. A phone sees a small fraction
+ * of the bank and some canvas backends rasterise the entire source. */
+function band(
+  ctx: Brush,
+  image: HTMLImageElement | HTMLCanvasElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  view: number,
+) {
+  const first = Math.max(0, x);
+  const last = Math.min(view, x + width);
+  const k = image.width / width;
+  if (last <= first) return;
+  ctx.drawImage(image, (first - x) * k, 0, (last - first) * k, image.height, first, y, last - first, height);
+  // A rotated or ultrawide viewport can see just past the painted ridge.
+  if (x > 0 || last < view) {
+    ctx.save();
+    const edge = x > 0 ? x : last;
+    ctx.translate(2 * edge, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(image, x, y, width, height);
+    ctx.restore();
+  }
 }
 
 function skyline(
@@ -46,11 +45,10 @@ function skyline(
   day: boolean,
 ) {
   const { unit: u, sunX, sunY, moon } = v;
-  ctx.fillStyle = p.page;
-  ctx.fillRect(0, 0, w, y);
+  // Both skies are opaque and include overscan for the last bend.
   const skyWidth = Math.max(w + 440 * u, 2030 * u);
   const skyHeight = Math.max(y, 790 * u);
-  ctx.drawImage(art.sky, (w - skyWidth) * 0.32 - 240 * mile * u, y - skyHeight, skyWidth, skyHeight);
+  band(ctx, art.sky, (w - skyWidth) * 0.32 - 240 * mile * u, y - skyHeight, skyWidth, skyHeight, w);
   spot(ctx, sunX, sunY, moon * 1.23, p.halo, day ? 0.93 : 0.34);
   spot(ctx, sunX, sunY, moon * 0.66, p.halo, 0.37);
   ctx.save();
@@ -60,7 +58,7 @@ function skyline(
     ctx.fillStyle = p.page;
     ctx.fill();
   } else ctx.drawImage(art.moon, sunX - moon / 2, sunY - moon / 2, moon, moon);
-  ctx.drawImage(art.ridge, v.peakX, y - 380 * u, 3280 * u, 380 * u);
+  band(ctx, art.ridge, v.peakX, y - 380 * u, 3280 * u, 380 * u, w);
   const air = ctx.createLinearGradient(0, y - 201 * u, 0, y);
   air.addColorStop(0, clear(p.mist));
   air.addColorStop(1, p.mist);
@@ -68,7 +66,8 @@ function skyline(
   ctx.fillStyle = air;
   ctx.fillRect(0, y - 201 * u, w, 201 * u);
   ctx.globalAlpha = 1;
-  ctx.drawImage(art.bank, v.bankX, y - 520 * u, 5260 * u, 520 * u);
+  const b = v.bankScale;
+  band(ctx, art.bank, v.bankX, y - 520 * b, 5260 * b, 520 * b, w);
   ctx.restore();
 }
 
@@ -107,6 +106,28 @@ function mirror(image: HTMLImageElement, width: number, height: number, depth: n
   return strip;
 }
 
+/** Colour the paper once. Zoom it from the vanishing point so ripples
+ * travel with the camera while the water at the far bank moves very little. */
+function current(art: Plates, p: Paint, day: boolean) {
+  const tile = document.createElement('canvas');
+  tile.width = art.water.naturalWidth;
+  tile.height = art.water.naturalHeight;
+  const ctx = tile.getContext('2d', { alpha: false });
+  if (!ctx) return;
+  ctx.fillStyle = p.water;
+  ctx.fillRect(0, 0, tile.width, tile.height);
+  const haze = ctx.createLinearGradient(0, 0, 0, tile.height);
+  haze.addColorStop(0, p.mist);
+  haze.addColorStop(1, clear(p.mist));
+  ctx.globalAlpha = day ? 0.68 : 0.31;
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, tile.width, tile.height);
+  ctx.globalAlpha = day ? 0.52 : 0.71;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.drawImage(art.water, 0, 0);
+  return tile;
+}
+
 function reflection(
   ctx: Brush,
   ridge: HTMLCanvasElement | null,
@@ -114,62 +135,32 @@ function reflection(
   v: RiverView,
   w: number,
   h: number,
-  art: Plates,
+  tide: HTMLCanvasElement | undefined,
   p: Paint,
   day: boolean,
+  mile: number,
 ) {
   const { quay: q, unit: u } = v;
   const depth = h - q;
   ctx.save();
-  ctx.fillStyle = p.water;
-  ctx.fillRect(0, q, w, depth);
-  const haze = ctx.createLinearGradient(0, q, 0, h);
-  haze.addColorStop(0, p.mist);
-  haze.addColorStop(1, clear(p.mist));
-  ctx.globalAlpha = day ? 0.64 : 0.24;
-  ctx.fillStyle = haze;
-  ctx.fillRect(0, q, w, depth);
-  ctx.globalAlpha = 1;
-  if (ridge) ctx.drawImage(ridge, v.peakX, q, 3280 * u, depth);
-  if (bank) ctx.drawImage(bank, v.bankX, q, 5260 * u, depth);
-  ctx.globalAlpha = day ? 0.41 : 0.62;
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.drawImage(art.water, 0, q, w, depth);
-  ctx.globalCompositeOperation = 'source-over';
+  if (tide) {
+    const stretch = 1.03 + 0.65 * mile + 0.34 * v.turn;
+    const dx = Math.min(0, -v.vanishingX * (stretch - 1) + w * v.bend * 0.115);
+    ctx.drawImage(tide, dx, q, w * stretch, depth * stretch);
+  } else {
+    ctx.fillStyle = p.water;
+    ctx.fillRect(0, q, w, depth);
+  }
+  ctx.globalAlpha = day ? 0.76 : 0.9;
+  if (ridge) band(ctx, ridge, v.peakX, q, 3280 * u, depth, w);
+  if (bank) band(ctx, bank, v.bankX, q, 5260 * v.bankScale, (depth * v.bankScale) / u, w);
   const fade = ctx.createLinearGradient(0, q, 0, h);
-  fade.addColorStop(0, clear(p.water));
   fade.addColorStop(0.43, clear(p.water));
   fade.addColorStop(1, p.water);
   ctx.globalAlpha = day ? 0.37 : 0.69;
   ctx.fillStyle = fade;
-  ctx.fillRect(0, q, w, depth);
+  ctx.fillRect(0, q + 0.43 * depth, w, 0.57 * depth);
   ctx.restore();
-}
-
-function beacon(ctx: Brush, v: RiverView, time: number, p: Paint, mile: number, day: boolean) {
-  if (mile < 0.74) return;
-  const { beaconX: x, beaconY: y, unit: u } = v;
-  const approach = Math.min(1, (mile - 0.74) / 0.1);
-  const glow = (1 + Math.cos(time * 0.67)) / 2;
-  const run = u * (240 + glow * 680);
-  const slope = Math.sin(time * 0.67) * 90 * u;
-  ctx.save();
-  ctx.translate(x, y);
-  const beam = ctx.createLinearGradient(0, 0, -run, slope);
-  beam.addColorStop(0, p.fire);
-  beam.addColorStop(0.6, p.halo);
-  beam.addColorStop(1, clear(p.halo));
-  ctx.fillStyle = beam;
-  ctx.globalAlpha = (day ? 0.16 : 0.36) * (0.25 + 0.75 * glow) * approach;
-  ctx.beginPath();
-  ctx.moveTo(0, -8 * u);
-  ctx.lineTo(-run, slope - 65 * u);
-  ctx.lineTo(-run, slope + 65 * u);
-  ctx.lineTo(0, 8 * u);
-  ctx.fill();
-  ctx.restore();
-  spot(ctx, x, y, u * 113, p.fire, (0.27 + 0.33 * glow) * approach);
-  spot(ctx, x, y, u * 25, p.halo, 0.76 * approach);
 }
 
 // The mast sends a light over the water. As it reaches the island the lantern
@@ -230,73 +221,29 @@ function signal(ctx: Brush, v: RiverView, age: number, p: Paint, day: boolean) {
   ctx.restore();
 }
 
-function ferry(ctx: Brush, v: RiverView, t: number, art: Plates, p: Paint) {
-  const { boatW: b, boatH: a, boatX: x, unit: u } = v;
-  const rise = Math.sin(t * 1.61);
-  const y = v.boatY + rise * 1.9 * u;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = p.water;
-  ctx.globalAlpha = 0.77;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, b * 0.375, u * 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.rotate(Math.sin(t * 0.83) * 0.011);
-  ctx.drawImage(art.boat, -b * 0.5, -a, b, a);
-  ctx.restore();
-  // Broken reflection of the illuminated hull, distinct from the distant shore.
-  ctx.save();
-  for (let i = 0; i < 42; i++) {
-    const l = i / 42;
-    const dx = (Math.sin(i * 9.15 + t * 2) + Math.cos(i * 0.8 + t)) * u * (1 + 4 * l);
-    ctx.globalAlpha = (1 - l) * 0.69;
-    ctx.drawImage(
-      art.boat,
-      0,
-      art.boat.naturalHeight * (0.984 - l * 0.82),
-      art.boat.naturalWidth,
-      art.boat.naturalHeight * 0.012,
-      -b * 0.5 + x + dx,
-      y + (i * a) / 91,
-      b,
-      a / 91 + 1,
-    );
-  }
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 120; i++) {
-    const life = (i * 0.618034 + t * 0.17) % 1;
-    const width = 1 - life;
-    const aft = i % 3 !== 0;
-    const xx = x + b * ((aft ? -0.255 : 0.292) - life * (aft ? 0.72 : 0.38));
-    const yy = y + u * (1.9 + Math.sin(i * 41) * 2 + (i % 2 === 0 ? -1 : 1) * life * (4 + (i % 22)));
-    ctx.globalAlpha = Math.sqrt(width) * 0.57;
-    ctx.strokeStyle = i % 6 === 0 ? p.fire : p.wake;
-    ctx.lineWidth = u * (0.4 + width * 1.38);
-    ctx.beginPath();
-    ctx.moveTo(xx, yy);
-    ctx.lineTo(xx + u * (3 + (i % 19)), yy + 0.26 * u);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function glints(ctx: Brush, v: RiverView, w: number, h: number, t: number, p: Paint) {
-  const { quay, unit: u } = v;
+/** Successive ripples expand from the same bend as the channel markers.
+ * At the wharves the light falls in a quiet column below the moon. */
+function glints(ctx: Brush, v: RiverView, t: number, p: Paint) {
+  const { quay, unit: u, chase, w, h, travel, vanishingX } = v;
   ctx.save();
   ctx.lineCap = 'round';
-  for (let i = 0; i < 136; i++) {
+  for (let i = 0; i < 126; i++) {
     const dx = (Math.sin(i * 8.15) + Math.sin(i * 24)) * 0.5;
-    const x = i % 3 === 0 ? v.sunX + dx * 147 * u : ((i * 0.715319) % 1) * w;
-    const f = (i * 0.131752) % 1;
-    const y = quay + (h - quay) * f * 0.86;
-    const pulse = 0.5 + 0.5 * Math.cos(t * 1.3 + i * 8.31);
-    ctx.globalAlpha = 0.65 * pulse ** 3 * (1 - f);
-    ctx.lineWidth = Math.max(0.56, u * 1.18);
-    ctx.strokeStyle = i % 3 === 0 ? p.halo : i % 2 === 0 ? p.sheen : p.fire;
+    const track = i % 3 === 0;
+    const distance = (i * 0.131752 + travel * 1.15) % 1;
+    const depth = distance * (0.39 + 0.61 * distance);
+    const left = track ? v.sunX + dx * 147 * u : ((i * 0.715319) % 1) * w;
+    const x = left + (left - vanishingX) * depth * chase * 0.6;
+    if (x < -30 || x > w) continue;
+    const y = quay + (h - quay) * depth;
+    const pulse = 0.5 + 0.5 * Math.cos(t * 1.3 + i * 8.31 + travel * 5);
+    ctx.globalAlpha = 0.63 * pulse ** 2.5 * (1 - depth) * Math.min(1, distance * 6);
+    if (ctx.globalAlpha < 1 / 255) continue;
+    ctx.lineWidth = Math.max(0.55, u * (0.95 + depth * 1.8));
+    ctx.strokeStyle = track ? p.halo : i % 2 === 0 ? p.sheen : p.fire;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + (5 + 4 * dx) * u * (1 + pulse), y - 0.23 * u);
+    ctx.lineTo(x + (5 + 4 * dx) * u * (1 + pulse + depth * 2), y - 0.23 * u);
     ctx.stroke();
   }
   ctx.restore();
@@ -309,6 +256,9 @@ export function createPainter(canvas: HTMLCanvasElement, art: Plates, day: boole
   const land = plate.getContext('2d', { alpha: false });
   if (!ctx || !land) return null;
   const p = colours();
+  const hull = createRig(art.fittings, art.boat, p);
+  const silver = silvering(art.channel);
+  const tide = current(art, p, day);
   let width = 0,
     height = 0,
     lastMile = -1;
@@ -331,13 +281,14 @@ export function createPainter(canvas: HTMLCanvasElement, art: Plates, day: boole
     ridge = mirror(art.ridge, 3280 * u, 380 * u, height - quay, u);
     lastMile = -1;
   };
-  const draw = (mile: number, time: number, signalAge: number) => {
+  const draw = (mile: number, time: number, signalAge: number, follow = true, feedback?: Feedback) => {
     if (!width || !height) return;
-    if (lastMile !== mile) {
-      v = riverView(width, height, compact, mile);
+    if (lastMile !== mile || follow !== v.follow) {
+      v = riverView(width, height, compact, mile, follow);
       land.setTransform(plate.width / width, 0, 0, plate.height / height, 0, 0);
       skyline(land, width, v.quay, mile, v, art, p, day);
-      reflection(land, ridge, bank, v, width, height, art, p, day);
+      reflection(land, ridge, bank, v, width, height, tide, p, day, mile);
+      channel(land, v, art.channel, p, silver);
       lastMile = mile;
     }
     // Only touch the visible buffer once the whole background is ready.
@@ -346,14 +297,22 @@ export function createPainter(canvas: HTMLCanvasElement, art: Plates, day: boole
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(plate, 0, 0);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    beacon(ctx, v, time, p, mile, day);
-    glints(ctx, v, width, height, time, p);
-    ferry(ctx, v, time, art, p);
+    beacon(ctx, v, time, p, day, feedback);
+    glints(ctx, v, time, p);
+    if (v.chase) wildlife(ctx, v, time, p);
+    hour(ctx, v, time, p, day);
+    ferry(ctx, v, time, hull, p, art.fittings);
+    answerLight(ctx, v, p, feedback);
     if (mile >= 0.78) signal(ctx, v, signalAge, p, day);
-    const tw = 1730 * v.unit,
-      th = 240 * v.unit;
-    const start = -((mile * 4250 + 32) * v.unit) % tw;
-    for (let i = start; i < width; i += tw) ctx.drawImage(art.reeds, i, height - th, tw + 0.5, th);
+    if (v.chase < 1) {
+      ctx.globalAlpha = 1 - v.chase;
+      const tw = 1730 * v.unit,
+        th = 240 * v.unit;
+      const start = -((mile * 4250 + 32) * v.unit) % tw;
+      for (let i = start; i < width; i += tw) ctx.drawImage(art.reeds, i, height - th, tw + 0.5, th);
+      ctx.globalAlpha = 1;
+    }
+    return v;
   };
   return { resize, draw };
 }

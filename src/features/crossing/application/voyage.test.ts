@@ -1,3 +1,5 @@
+import { riverView } from '@/features/crossing/domain/course';
+import type { Feedback } from '@/features/crossing/application/lights';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { loadPlates } from '@/features/crossing/data/plates';
@@ -13,7 +15,15 @@ const art = { day: false, compact: true, small: true };
 const start = { page: 'harbour', defaultMile: 0, still: false };
 
 function rig() {
-  const draw = vi.fn<(mile: number, time: number, signalAge: number) => void>();
+  const draw = vi.fn<
+    (
+      mile: number,
+      time: number,
+      signalAge: number,
+      follow?: boolean,
+      feedback?: Feedback,
+    ) => ReturnType<typeof riverView>
+  >((mile, _time, _signalAge, follow) => riverView(360, 740, true, mile, follow));
   const frames = new Map<number, FrameRequestCallback>();
   let id = 0;
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -44,6 +54,8 @@ function rig() {
     water: image,
     reeds: image,
     moon: image,
+    fittings: image,
+    channel: image,
   });
   const resize = vi.fn();
   vi.mocked(createPainter).mockReturnValue({ draw, resize });
@@ -126,7 +138,7 @@ describe('the river clock', () => {
       await Promise.resolve();
       step(100);
       step(200);
-      expect(draw).toHaveBeenLastCalledWith(0, 0.1, 10.1);
+      expect(draw).toHaveBeenLastCalledWith(0, 0.1, 10.1, true, undefined);
       expect(canvas.dataset.ready).toBe('true');
       trip.setView({ ...start, still: true });
       step(240);
@@ -139,7 +151,7 @@ describe('the river clock', () => {
       step(7500);
       lightBeacon();
       step(7600);
-      expect(draw).toHaveBeenLastCalledWith(1, 0.2, 0.1);
+      expect(draw).toHaveBeenLastCalledWith(1, 0.2, 0.1, true, undefined);
       expect(loadPlates).toHaveBeenCalledOnce();
       expect(createPainter).toHaveBeenCalledOnce();
     } finally {
@@ -197,7 +209,7 @@ describe('the river clock', () => {
       expect(frames.size).toBe(0);
       trip.setView({ ...start, page: 'bridge', defaultMile: 0.5, still: true });
       step(5000);
-      expect(draw).toHaveBeenLastCalledWith(0.5, 0, 10);
+      expect(draw).toHaveBeenLastCalledWith(0.5, 0, 10, true, undefined);
       expect(frames.size).toBe(0);
     } finally {
       trip.dispose();

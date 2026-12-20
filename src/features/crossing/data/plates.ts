@@ -7,7 +7,7 @@ export async function loadPlates(day: boolean, small: boolean, courier: HTMLImag
     await plate.decode();
     return plate;
   };
-  const [sky, ridge, bank, boat, water, reeds, moon] = await Promise.all([
+  const [sky, ridge, bank, boat, water, reeds, moon, fittings, channel] = await Promise.all([
     load(day ? 'morning' : 'midnight'),
     load(day ? 'ridge-sun' : 'ridge'),
     load(day ? 'harbours-sun' : 'harbours'),
@@ -15,8 +15,11 @@ export async function loadPlates(day: boolean, small: boolean, courier: HTMLImag
     load('current'),
     load('shallows'),
     day ? null : load('luna'),
+    // The flat painting remains a complete fallback on flaky connections.
+    load('fittings').catch(() => undefined),
+    load(day ? 'channel-sun' : 'channel').catch(() => undefined),
   ]);
-  return { sky, ridge, bank, boat, water, reeds, moon };
+  return { sky, ridge, bank, boat, water, reeds, moon, fittings, channel };
 }
 
 export type Plates = Awaited<ReturnType<typeof loadPlates>>;

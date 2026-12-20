@@ -42,6 +42,19 @@ describe('SavedDeckPage', () => {
     expect(screen.getByRole('link', { name: 'Play this deck' })).toHaveAttribute('target', '_blank');
   });
 
+  it('continues from the saved deck to its sender without changing Ready', async () => {
+    const ready = loadStrip().state.readySlug;
+    const user = userEvent.setup();
+    renderDeck('tesla-hog');
+    expect(screen.getByRole('link', { name: 'Send this deck' })).toHaveAttribute('href', '#send');
+    expect(screen.getByRole('combobox')).toHaveValue('tesla-hog');
+    await user.type(screen.getByRole('textbox'), 'A friendly race');
+    const link = screen.getByRole('link', { name: 'See what they’ll see' });
+    expect(link.getAttribute('href')).toContain('Tesla+Hog');
+    expect(screen.getByRole('link', { name: 'Back to deck' })).toHaveAttribute('href', '#decks');
+    expect(loadStrip().state.readySlug).toBe(ready);
+  });
+
   it('records a played deck as the newest recent and offers the game link if the game did not open', async () => {
     renderDeck('archer-cycle');
     expect(screen.queryByText(/Sent to Clash Royale/)).not.toBeInTheDocument();

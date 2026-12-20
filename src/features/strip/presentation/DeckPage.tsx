@@ -7,7 +7,8 @@ import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { HandoffStatus } from '@/features/strip/presentation/HandoffStatus';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StorageNotice } from '@/features/strip/presentation/StorageNotice';
-import { Landing } from '@/features/crossing';
+import { cueCourier, Landing, NextStop } from '@/features/crossing';
+import { anchors } from '@/shared/config/routes';
 
 type DeckPageAction =
   | { kind: 'make-ready'; isReady: boolean; onMakeReady: () => void }
@@ -56,6 +57,9 @@ export function DeckPage({ name, cards, sent, line, action, onPlay, message, sto
 
   return (
     <Landing
+      id={sent ? undefined : anchors.decks}
+      mile={sent ? undefined : 0.5}
+      next={sent ? undefined : <NextStop target={anchors.send}>Send this deck</NextStop>}
       dock={
         <div className="flex flex-col gap-2">
           {handoffAfter !== null && <HandoffStatus cards={cards} secondsAfterOpen={handoffAfter} />}
@@ -79,7 +83,10 @@ export function DeckPage({ name, cards, sent, line, action, onPlay, message, sto
                 variant="subtle"
                 size="lg"
                 disabled={action.isReady}
-                onClick={action.onMakeReady}
+                onClick={() => {
+                  action.onMakeReady();
+                  cueCourier('cargo');
+                }}
                 className="flex-auto px-3 sm:px-7 md:flex-none"
               >
                 {action.isReady ? 'Ready' : 'Make ready'}
@@ -89,7 +96,10 @@ export function DeckPage({ name, cards, sent, line, action, onPlay, message, sto
                 variant="subtle"
                 size="lg"
                 disabled={action.kept}
-                onClick={action.onKeep}
+                onClick={() => {
+                  action.onKeep();
+                  cueCourier('cargo');
+                }}
                 className="flex-auto px-3 sm:px-7 md:flex-none"
               >
                 {action.kept ? 'Kept' : 'Keep'}

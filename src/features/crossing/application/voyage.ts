@@ -1,5 +1,7 @@
+import { cruise } from '@/features/crossing/application/cruise';
+import { landings } from '@/features/crossing/application/landings';
 import { createPainter } from '@/features/crossing/application/painter';
-import { listenForSignal } from '@/features/crossing/application/signal';
+import { listenForSignal, type Cue } from '@/features/crossing/application/signal';
 import { loadPlates } from '@/features/crossing/data/plates';
 import { mileAt, type Mooring } from '@/features/crossing/domain/course';
 
@@ -36,6 +38,7 @@ export function startVoyage(
   main: HTMLElement,
   courier: HTMLImageElement,
   artwork: Artwork,
+  control?: HTMLElement,
 ) {
   const { day, compact, small } = artwork;
   let view: View = { page: '', still: true, defaultMile: 0 };
@@ -50,13 +53,21 @@ export function startVoyage(
       canvas.removeAttribute('data-ready');
       return;
     }
+    const stages = landings(main, canvas);
+    const pilot = control && cruise(control, main);
     let marks: Mooring[] = [];
+    let height = 0;
     let frame = 0,
       last = 0,
       elapsed = 0,
       signalStart = -10,
       lastMile = -1;
     let layoutPending = true;
+    let cue: { kind: Cue; start: number } | undefined;
+    let crossing = false;
+    const respond = (kind: Cue) => {
+      if (!view.still) cue = { kind, start: elapsed };
+    };
     let passage: { from: number; to?: number; start?: number } | undefined;
     // A direct link such as Share can cross the river without a scroll.
     // The form is usable immediately. Back and real scrolls own their position.
@@ -82,14 +93,34 @@ export function startVoyage(
       // The address bar can move between animation frames. Resizing a canvas
       // erases it immediately, so resize and repaint in the same frame.
       if (layoutPending) {
-        marks = readStops(main, canvas.clientHeight);
+        height = canvas.clientHeight;
+        marks = readStops(main, height);
+        if (marks[0]?.mile !== marks.at(-1)?.mile) passage = undefined;
         brush?.resize();
+        stages.measure(view.still, height);
       }
       const { still } = view;
+      pilot?.step(now);
       const mile = position(now);
       if (layoutPending || mile !== lastMile || (!still && now - last >= 1000 / 24)) {
         if (!still && last) elapsed += Math.min(0.2, (now - last) / 1000);
-        brush?.draw(mile, elapsed, elapsed - signalStart);
+        const multiple = marks.length > 1;
+        if (multiple && !still && !passage) {
+          const distance = Math.abs(mile * 2 - Math.round(mile * 2));
+          if (distance > 0.28) crossing = true;
+          if (distance < 0.124 && crossing) {
+            respond(mile < 0.25 ? 'cargo' : mile < 0.75 ? 'clock' : 'letter');
+            crossing = false;
+          }
+        }
+        if (cue && elapsed - cue.start > 2.65) cue = undefined;
+        const feedback = cue && { kind: cue.kind, age: elapsed - cue.start };
+        // Direct Share is a quick pan. Only the full journey turns the camera.
+        const scene = brush?.draw(mile, elapsed, elapsed - signalStart, !passage, feedback);
+        if (scene && (multiple || layoutPending)) {
+          if (layoutPending || mile !== lastMile) stages.show(scene, mile);
+          pilot?.show(scene, mile, marks, still, layoutPending);
+        }
         lastMile = mile;
         last = now;
         layoutPending = false;
@@ -103,6 +134,7 @@ export function startVoyage(
     }
     function visibility() {
       if (document.hidden) {
+        pilot?.stop();
         cancelAnimationFrame(frame);
         frame = 0;
         last = 0;
@@ -110,27 +142,49 @@ export function startVoyage(
     }
     const unsubscribe = listenForSignal(() => {
       if (!view.still) signalStart = elapsed;
-    });
+    }, respond);
     const observer = new ResizeObserver(layout);
+    // A new selection can replace one or more keyed card nodes without
+    // changing the dimensions of the eight-card ribbon.
+    const cards = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) => record.target instanceof Element && record.target.closest('.card-ribbon, .deck-lineup'),
+        )
+      )
+        layout();
+    });
+    cards.observe(main, { subtree: true, childList: true });
     // A route change replaces the observed sections. Pausing only stops the
     // clock, keeping the decoded artwork and the exact phase of the wake.
     refresh = (routeChanged) => {
       last = 0;
+      pilot?.hide();
       if (routeChanged) {
+        cue = undefined;
+        crossing = false;
         signalStart = -10;
         passage = view.forward && !view.still && lastMile >= 0 ? { from: lastMile } : undefined;
         observer.disconnect();
         observer.observe(main);
         observer.observe(canvas);
-        for (const section of main.querySelectorAll('[data-mooring]')) observer.observe(section);
+        for (const section of main.querySelectorAll('[data-mooring], .landing-stage'))
+          observer.observe(section);
         layout();
-      } else schedule();
+      } else {
+        stages.measure(view.still, height);
+        if (!view.still) layout();
+        else schedule();
+      }
     };
     window.addEventListener('scroll', schedule, { passive: true });
     document.addEventListener('visibilitychange', visibility);
     refresh(true);
     dispose = () => {
       cancelAnimationFrame(frame);
+      pilot?.dispose();
+      cards.disconnect();
+      stages.dispose();
       unsubscribe();
       observer.disconnect();
       window.removeEventListener('scroll', schedule);

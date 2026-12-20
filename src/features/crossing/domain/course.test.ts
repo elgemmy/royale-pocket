@@ -67,3 +67,60 @@ describe('the river crossing', () => {
     }
   });
 });
+
+describe('the following camera', () => {
+  it.each([
+    [320, 568, true],
+    [360, 740, true],
+    [390, 844, true],
+    [768, 1024, true],
+    [568, 320, false],
+    [1440, 900, false],
+    [2560, 1080, false],
+  ] as const)('frames the whole ship through both bends at %i × %i', (w, h, compact) => {
+    const view = (mile: number) => riverView(w, h, compact, mile);
+    for (const mile of [0, 0.5, 1]) {
+      expect(view(mile).yaw).toBe(0);
+      expect(view(mile).chase).toBe(0);
+    }
+    for (const mile of [0.25, 0.75]) {
+      const mid = view(mile);
+      expect(mid.yaw).toBeGreaterThan(1.42);
+      expect(mid.boatX).toBeCloseTo(w / 2);
+      expect(mid.boatH).toBeGreaterThan(view(0).boatH);
+      expect(mid.quay).toBeLessThan(view(0).quay);
+      expect(riverView(w, h, compact, mile, false).yaw).toBe(0);
+    }
+    let previous = view(0);
+    for (let i = 1; i <= 200; i++) {
+      const v = view(i / 200);
+      const halfWidth = v.boatW * 0.43;
+      expect(v.boatX - halfWidth).toBeGreaterThan(0);
+      expect(v.boatX + halfWidth).toBeLessThan(w);
+      expect(v.boatY).toBeGreaterThan(v.quay);
+      expect(v.boatY).toBeLessThan(h);
+      expect(Math.abs(v.boatX - previous.boatX)).toBeLessThan(w * 0.03);
+      expect(Math.abs(v.yaw - previous.yaw)).toBeLessThan(0.1);
+      expect(Math.abs(v.quay - previous.quay)).toBeLessThan(h * 0.025);
+      previous = v;
+    }
+  });
+
+  it('holds a continuous water and hull phase through the middle landing', () => {
+    const a = riverView(390, 844, true, 0.5 - 1e-8);
+    const b = riverView(390, 844, true, 0.5 + 1e-8);
+    for (const key of [
+      'travel',
+      'boatX',
+      'boatY',
+      'boatW',
+      'bankX',
+      'sunY',
+      'peakX',
+      'quay',
+      'yaw',
+    ] as const) {
+      expect(a[key]).toBeCloseTo(b[key], 3);
+    }
+  });
+});

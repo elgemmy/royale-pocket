@@ -46,14 +46,29 @@ Features in this repo:
 The app shell keeps one canvas behind the router outlet. Each landing marks a
 position in the journey. Native scrolling, bookmarks, focus and browser history
 still work when artwork fails to load. The home page and guide follow the same
-route. A saved deck starts at the bridge and an invitation starts at the beacon.
+route. A saved deck starts at the bridge and carries that deck to the sender
+without changing Ready. An invitation starts at the beacon.
+
+`course.ts` maps measured section positions to the camera, the vessel's
+heading and the perspective of the channel. The optional Set sail control
+scrolls the same document. A wheel, swipe, key or tap outside the boat
+interrupts it. The browser owns manual scrolling, focus and history.
+
+On a multi-stop page, each landing has a sticky stage with room for its
+approach and departure. `landings.ts` measures the real card faces at rest
+and moves them to and from the hold. It remeasures on a layout change or
+replacement of cards. Pausing, requesting reduced motion or losing the
+artwork leaves the ordinary document usable. Check keyboard navigation
+in both directions with the collection expanded.
 
 The river owns its drawing buffers, visibility listener and resize observer.
 The canvas and the route measurements use the small viewport height. Opening
 or closing phone browser controls leaves the horizon fixed. A size change
 queues one animation frame. That frame prepares the complete background off
 screen before resizing and painting the visible surface. Reflections for the
-bank and ridge are prepared once per scene size. No animation samples pixels
+bank and ridge are prepared once per scene size. The rig, the near arch,
+waterfall and lamps have their own projection and reflection. A stationary
+camera reuses the background and the projected hull. No animation samples pixels
 from the displayed canvas. On a phone, test slow swipes, rapid reversals, a
 toolbar change, rotation and the software keyboard in the sender.
 
@@ -64,9 +79,11 @@ It works independently of artwork loading and never listens to scroll.
 
 Pausing preserves the current frame. Switching routes reuses the loaded paintings.
 Switching theme or crossing a resolution breakpoint loads the relevant set.
-Only the drawing pass runs per frame. The component tree owns the controls and
-the real deck state. A successful copy or native share sends a local, payload-free
-signal to the painter. The animation gives no assurance that anyone opened a link.
+The component tree owns the controls and the real deck state. The animation
+loop runs outside React. `cueCourier` identifies just the response to show
+when a deck, the collection or a draft changes. Only a successful copy or
+native share calls `lightBeacon`. Neither event contains any deck data or
+message text. The animation gives no assurance that anyone opened a link.
 
 The last sender draft lives in memory so Edit and browser Back can restore the
 selected deck and exact text after a preview. The return key identifies the

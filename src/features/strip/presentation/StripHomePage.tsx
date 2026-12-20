@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Button, buttonStyles, Icon } from '@/design-system';
-import { Landing, NextStop } from '@/features/crossing';
+import { cueCourier, Landing, NextStop } from '@/features/crossing';
 import { useStrip } from '@/features/strip/application/useStrip';
 import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { DeckPanel } from '@/features/strip/presentation/DeckPanel';
@@ -101,6 +101,7 @@ export function StripHomePage() {
               aria-expanded={drawerOpen}
               aria-controls={drawerId}
               onClick={() => {
+                if (!drawerOpen) cueCourier('clock');
                 setDrawerOpen(!drawerOpen);
               }}
               className="flex w-full justify-between gap-3 rounded-tile border-0 px-0 py-3 font-heading text-subheading font-medium hover:translate-y-0 hover:bg-transparent hover:text-accent"

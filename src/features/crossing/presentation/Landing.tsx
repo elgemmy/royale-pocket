@@ -22,11 +22,15 @@ export function Landing({ children, id, label, mile, dock, next, className }: La
       data-mooring={mile}
       className={cn('landing', className)}
     >
-      <div className="landing-column">
-        <div className="landing-content">{children}</div>
-        {dock && <div className="landing-dock">{dock}</div>}
+      <div className="landing-track">
+        <div className="landing-stage">
+          <div className="landing-column">
+            <div className="landing-content">{children}</div>
+            {dock && <div className="landing-dock">{dock}</div>}
+          </div>
+          {next && <div className="landing-next">{next}</div>}
+        </div>
       </div>
-      {next && <div className="landing-next">{next}</div>}
     </Container>
   );
 }

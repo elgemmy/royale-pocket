@@ -14,7 +14,7 @@ used Python 3.12.14 with the Pillow wheel containing libwebp 1.6.0.
 python3 -m venv /tmp/pocket-art
 /tmp/pocket-art/bin/python -m pip install -r art/river/requirements.txt
 export RIVER_OUT=/tmp/pocket-render
-for layer in weather banks courier cards mark; do
+for layer in weather banks courier cards mark fittings channel; do
   /tmp/pocket-art/bin/python -B "art/river/$layer.py" || exit 1
 done
 diff -qr public/river "$RIVER_OUT"
@@ -36,7 +36,14 @@ Run the scripts separately so each starts with a fresh random stream.
   The castle, twin clocks and lighthouse are centred near x = 1694, 3072 and 4450. The lamp sits at (4450, 88). Align the lower edge with the waterline.
   The shallows are a separate repeating foreground.
 - `courier.py` builds a 470 × 350 transparent vessel. The keel touches the lower
-  edge. Place it in front of the reflected scenery. Its cargo is eight cards.
+  edge. Use it as the still broadside while the other paintings load.
+- `fittings.py` lays out planking, sails, stern, cabin, eight-card chest, foam
+  and lamp on a 512 × 512 sheet. The sailing version in `application/rig.ts`
+  uses the same sails and projects these pieces onto the turning hull.
+- `channel.py` paints a day and a night sheet in 1600 × 1056 coordinates.
+  The arch occupies the top 540 units. At y = 550 the inn, waterfall and
+  marker start at x = 0, 602 and 1210. The rectangles in
+  `application/channel.ts` also drive the rippled reflection strips.
 - `cards.py` draws objects for the local catalogue in an 8∶9 frame. Put names
   and elixir labels in the UI for readability and translation.
 - `mark.py` draws the crown and two wakes for browser and home-screen icons.

@@ -1,14 +1,25 @@
-/** A confirmed copy or share can light the beacon. No player or deck data leaves the sender. */
-const beacon = new EventTarget();
-const eventName = 'signal';
+/** These local cues carry no player, deck or message data. A confirmed
+ * send has a separate channel so a draft can never light the beacon. */
+const lights = new EventTarget();
 
-export function lightBeacon() {
-  beacon.dispatchEvent(new Event(eventName));
+export type Cue = 'clock' | 'cargo' | 'letter';
+
+export function cueCourier(cue: Cue) {
+  lights.dispatchEvent(new CustomEvent<Cue>('cueCourier', { detail: cue }));
 }
 
-export function listenForSignal(handler: () => void) {
-  beacon.addEventListener(eventName, handler);
+export function lightBeacon() {
+  lights.dispatchEvent(new Event('signal'));
+}
+
+export function listenForSignal(sent: () => void, respond: (cue: Cue) => void) {
+  const receive = (event: Event) => {
+    respond((event as CustomEvent<Cue>).detail);
+  };
+  lights.addEventListener('signal', sent);
+  lights.addEventListener('cueCourier', receive);
   return () => {
-    beacon.removeEventListener(eventName, handler);
+    lights.removeEventListener('signal', sent);
+    lights.removeEventListener('cueCourier', receive);
   };
 }

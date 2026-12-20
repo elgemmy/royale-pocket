@@ -32,32 +32,77 @@ export function mileAt(scrollTop: number, marks: readonly Mooring[], still = fal
   return prev.mile;
 }
 
-/** All positions are in CSS pixels. The three landmarks on the painted bank are in drawing units. */
-export function riverView(w: number, h: number, compact: boolean, mile: number) {
+export function mix(from: number, to: number, t: number) {
+  return from + (to - from) * t;
+}
+
+/** Smooth both ends so the route can be scrubbed in either direction. */
+export function ease(start: number, end: number, t: number) {
+  const x = clamp((t - start) / (end - start));
+  return x * x * (3 - 2 * x);
+}
+
+/** Side elevation at the wharves, over the stern in the channel.
+ * All lengths are CSS pixels except the 5260 × 520 chart of the far bank.
+ * The far ridge, shore, ship and passing objects have separate focal distances. */
+export function riverView(w: number, h: number, compact: boolean, mile: number, follow = true) {
   const t = clamp(mile);
+  const island = t >= 0.5;
+  const leg = island ? 2 * t - 1 : 2 * t;
+  const edge = Math.min(leg, 1 - leg);
+  const chase = follow ? ease(0.026, 0.36, leg) * ease(0.974, 0.625, leg) : 0;
+  const turn = follow ? ease(0.018, 0.414, leg) * ease(0.982, 0.585, leg) : 0;
+  const bend = Math.sin((leg - 0.5) * Math.PI * 2) * turn * (island ? -1 : 1);
+  const yaw = turn * (island ? 1.5 : 1.55) - bend * (island ? 0.28 : 0.13);
   const unit = compact ? Math.min(w / 810, h / 1740) : Math.min(w / 1340, h / 890);
-  // A portrait screen leaves space above the skyline for the deck, and below the water for Play.
-  const quay = Math.round(compact ? h * 0.756 : h * 0.647);
+  const quay = mix(h * (compact ? 0.756 : 0.647), h * (compact ? 0.478 : 0.514), chase) + bend * h * 0.021;
   const anchor = w * (compact ? 0.716 : 0.794);
-  const bankX = anchor - (1694 + t * 2756) * unit;
-  const sunX = w * (compact ? 0.395 : 0.673) - unit * t * (compact ? 50 : 240);
-  const sunY = quay - unit * (314 + 54 * t - 49 * Math.sin(t * Math.PI));
-  const boatW = unit * (compact ? 422 : 354);
-  const boatX = w * (compact ? 0.414 + 0.065 * t : 0.655 + 0.048 * t) + unit * 26 * Math.sin(Math.PI * t * 2);
+  const bankScale = unit * (1 - (island ? 0.26 : 0.385) * chase);
+  const bendPoint = 1694 + t * 2756 + (island ? 235 : -55) * chase;
+  const vanishingX = w * (0.5 - bend * 0.09);
+  const bankX = mix(anchor, vanishingX, chase) - bendPoint * bankScale;
+  const sunX = mix(
+    w * (compact ? 0.395 : 0.673) - unit * t * (compact ? 50 : 240),
+    w * (island ? 0.31 : 0.57) - bend * 0.075 * w,
+    chase,
+  );
+  const sunY =
+    quay - mix(unit * (314 + 54 * t - 49 * Math.sin(t * Math.PI)), h * (compact ? 0.206 : 0.285), chase);
+  const parkedX =
+    w * (compact ? 0.414 + 0.065 * t : 0.655 + 0.048 * t) + unit * 26 * Math.sin(Math.PI * t * 2);
+  const boatX = mix(parkedX, w * (0.5 + bend * 0.038), turn);
+  const closeUp = Math.min(h * (compact ? 0.478 : 0.54), w * (compact ? 1.02 : 0.59));
+  const boatW = mix(unit * (compact ? 422 : 354), closeUp, turn);
+  const boatY =
+    mix(quay + unit * (compact ? 133 : 147), h * (compact ? 0.815 : 0.835), turn) - bend * h * 0.03;
   return {
+    w,
+    h,
     unit,
     quay,
     bankX,
-    peakX: anchor - (1255 + 1160 * t) * unit,
+    bankScale,
+    chase,
+    turn,
+    bend,
+    yaw,
+    leg,
+    island,
+    edge,
+    vanishingX,
+    follow,
+    compact,
+    travel: 2 * t,
+    peakX: mix(anchor, w * 0.5, chase) - (1255 + 1160 * t) * unit,
     sunX,
     sunY,
-    moon: unit * (compact ? 295 : 320),
+    moon: mix(unit * (compact ? 295 : 320), Math.min(w * 0.41, h * 0.28), chase),
     boatX,
-    boatY: quay + unit * (compact ? 133 : 147),
+    boatY,
     boatW,
     boatH: (boatW * 350) / 470,
-    beaconX: bankX + 4450 * unit,
-    beaconY: quay - (520 - 88) * unit,
+    beaconX: bankX + 4450 * bankScale,
+    beaconY: quay - (520 - 88) * bankScale,
   };
 }
 

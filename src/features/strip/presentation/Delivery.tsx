@@ -2,7 +2,7 @@ import { useContext, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { Button, Icon } from '@/design-system';
-import { Landing, lightBeacon } from '@/features/crossing';
+import { cueCourier, Landing, lightBeacon } from '@/features/crossing';
 import { CardRibbon } from '@/features/decks';
 import { CopyLinkButton } from '@/features/sharing';
 import { DraftContext } from '@/features/strip/application/deliveryDraft';
@@ -16,10 +16,11 @@ interface DeliveryProps {
   decks: readonly DeckView[];
   initial: DeckView;
   showPreview?: boolean;
+  fromDeck?: boolean;
 }
 
 /** The final stop and a direct Share link use the same self-contained arrival URL. */
-export function Delivery({ decks, initial, showPreview = false }: DeliveryProps) {
+export function Delivery({ decks, initial, showPreview = false, fromDeck = false }: DeliveryProps) {
   const session = useContext(DraftContext);
   const { key, pathname } = useLocation();
   const entry = pathname + '/' + key;
@@ -130,11 +131,11 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
                 Send a deck
               </h2>
               <a
-                href={'#' + anchors.ready}
-                aria-label="Back to Ready"
+                href={'#' + (fromDeck ? anchors.decks : anchors.ready)}
+                aria-label={fromDeck ? 'Back to deck' : 'Back to Ready'}
                 className="inline-flex tap-target items-center gap-1.5 text-label font-medium text-ink-muted hover:text-ink"
               >
-                <Icon name="arrow-up" className="size-4" /> Ready
+                <Icon name="arrow-up" className="size-4" /> {fromDeck ? 'Deck' : 'Ready'}
               </a>
             </div>
             <p className="delivery-lead text-ink-soft max-lg:hidden">
@@ -149,6 +150,7 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
                 value={deck.slug}
                 onChange={(event) => {
                   setSlug(event.currentTarget.value);
+                  cueCourier('cargo');
                   setShareError(false);
                 }}
               >
@@ -183,6 +185,7 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
           aria-describedby={lineId + '-notice'}
           value={line}
           onChange={(event) => {
+            if (!line.trim() && event.currentTarget.value.trim()) cueCourier('letter');
             setLine(event.currentTarget.value);
             setShareError(false);
           }}

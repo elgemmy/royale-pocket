@@ -47,6 +47,9 @@ is where a friend can receive the link. Play stays within a thumb's reach.
 | `sheen`           | `#89BEDD`   | `#F8EACA`   |
 | `wake`            | `#A6D9FD`   | `#FFE7BF`   |
 | `fire`            | `#FFB950`   | `#FFE290`   |
+| `rigging`         | `#0C1622`   | `#172F42`   |
+| `brass`           | `#BB8548`   | `#926436`   |
+| `ensign`          | `#A13424`   | `#B83E28`   |
 | `card-veil`       | `#08121C`   | `#F9F8EF`   |
 
 The scenery uses separate painted plates for the bright and dark skies, mountains
@@ -94,14 +97,18 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 
 ## Motion
 
-The river follows native scrolling in either direction. Separate distances for
-sky, ridge, shore and foreground give a sense of depth. On phones the words
-move with the finger. A soft edge reveals the next section above the sail on
-browsers with scroll timelines. A tall list holds the ship at the bridge.
-Keyboard focus uncovers its own group immediately. Check Tab and Shift+Tab
-through an expanded collection and the sender with a phone viewport. Focus
-rings should clear the bottom actions. Choosing a stop can animate the journey.
-Back and Edit should go directly to the point where the player left.
+The camera settles beside the courier at each stop and turns behind it on
+the bends. Native scrolling in either direction retraces the same route.
+The deck folds into the hold as the ship leaves the castle. The bridge
+clocks pick out the recent decks in order. At the lighthouse, the lantern
+finds the mast and the cards open into the sender. A tall collection holds
+the ship beside the bridge while the player reads.
+
+Set sail and Sail on take one leg at a time. Tapping the boat again stops it.
+Keep Play and Share immediately available on arrival. Keyboard focus uncovers
+its own group immediately. Check Tab and Shift+Tab through an expanded collection
+and the sender with a phone viewport. Focus rings should clear the bottom actions.
+Back and Edit go directly to the point where the player left.
 
 The courier is visible even while the scenery loads. A
 successful copy or share sends a spark to the lighthouse. Reduced motion uses a

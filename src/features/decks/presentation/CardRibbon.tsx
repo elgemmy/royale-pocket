@@ -13,7 +13,7 @@ export function CardRibbon({
   descriptionId?: string;
 }) {
   return (
-    <span className={cn('grid w-full grid-cols-8 gap-1.5', className)}>
+    <span className={cn('card-ribbon grid w-full grid-cols-8 gap-1.5', className)}>
       {cards.map((card) => (
         <span key={card.id} className="relative isolate aspect-[8/9] overflow-hidden rounded-icon bg-page">
           <CardPainting id={card.id} small />

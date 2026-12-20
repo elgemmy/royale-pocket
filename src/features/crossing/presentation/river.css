@@ -28,10 +28,20 @@
 .river canvas[data-ready] {
   opacity: 1;
 }
+.river::before {
+  /* Feather the water into the page below a collapsed phone toolbar. */
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 6svh;
+  background: linear-gradient(transparent, var(--color-page));
+}
 .river::after {
   content: '';
   position: absolute;
   inset: 0;
+  opacity: var(--docked, 1);
   background: linear-gradient(
     to bottom,
     var(--color-page),
@@ -42,6 +52,14 @@
   );
 }
 
+.landing-track,
+.landing-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+}
 .landing {
   display: flex;
   flex-direction: column;
@@ -164,6 +182,7 @@
     transform: translate(-50%, -45%);
   }
   .river::after {
+    opacity: var(--docked, 1);
     background:
       linear-gradient(
         to bottom,
@@ -180,7 +199,7 @@
         transparent 62%
       );
   }
-  .landing {
+  .landing-stage {
     justify-content: center;
   }
   .landing .landing-column,
@@ -276,72 +295,255 @@
   }
 }
 
-/* The document moves at the speed of the finger. Only the edge of the
-   incoming column is feathered into the sky, leaving the sail in view. Keep
-   the timeline the same height as the painting when browser controls move.
-   A clipped link cannot intercept a tap on the water. */
-@supports (animation-timeline: view()) and (animation-range: entry 50%) and
-  (mask-image: linear-gradient(currentColor, transparent)) {
-  .river[data-sailing] ~ main .landing[data-mooring] {
-    view-timeline: --landing block;
-    view-timeline-inset: 0 calc(100% - 100svh);
+/* The measured section stays in ordinary document flow. Its track extends
+   a little way into the water on either side. Native sticky positioning
+   holds each end while the ship carries the cards to and from shore. */
+@media (prefers-reduced-motion: no-preference) {
+  main[data-crossing] {
+    /* Rotating cards may briefly project beyond a narrow gutter. Keep
+       native sticky positioning and the page's hit area at viewport width. */
+    overflow-x: clip;
+    pointer-events: none;
   }
-  .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-content {
-    /* Keep the atmosphere inside the mask. Some compositors crop any
-       masked pixels drawn outside the element's own border box. */
-    margin: -3rem calc(50% - 50vw);
-    padding: 3rem calc(50vw - 50%);
-    mask-image: linear-gradient(var(--color-page) calc(50% - 9svh), transparent 50%);
-    mask-size: 100% calc(200% + 100svh);
-    mask-repeat: no-repeat;
-    animation: horizon auto linear both;
-    animation-timeline: --landing;
-    animation-range: entry 0% entry 100%;
+  main[data-crossing] .landing-track {
+    --approach: 0px;
+    --departure: 0px;
+    margin-block: calc(-1 * var(--approach)) calc(-1 * var(--departure));
   }
-  .river[data-sailing] ~ main .landing[data-mooring]:not(:first-child) .landing-content::before {
-    inset-block: 0;
+  main[data-crossing] .landing:not(:first-child) .landing-track {
+    --approach: 36svh;
   }
-  .river[data-sailing] ~ main .landing[data-mooring]:not(:last-child) :is(.landing-dock, .landing-next) {
-    animation: leave-dock auto linear both;
-    animation-timeline: --landing;
-    animation-range: exit 0% exit 15%;
+  main[data-crossing] .landing:not(:last-child) .landing-track {
+    --departure: 36svh;
   }
-  /* A keyboard can focus a control below the skyline before the browser
-     considers it offscreen. Uncover only the group that has focus. */
-  .river[data-sailing]
-    ~ main
-    .landing[data-mooring]
-    :is(.landing-content, .landing-dock, .landing-next):has(:focus-visible) {
-    animation: none;
-    mask-image: none;
+  main[data-crossing] .landing-track::before,
+  main[data-crossing] .landing-track::after {
+    content: '';
+    flex: none;
+    height: var(--approach);
   }
-  /* The extra viewport of ink covers even a one-line heading. The mask
-     travels exactly as far as the column until the final approach, then
-     clears the whole column, whatever the height of the drawer. */
-  @keyframes horizon {
-    0% {
-      mask-position: center calc(100% + 12svh + 3rem);
-      clip-path: inset(0 0 calc(100% + 39svh - 3rem));
-    }
-    86% {
-      mask-position: center calc(100% + 98svh + 3rem);
-      clip-path: inset(0 0 calc(100% - 47svh - 3rem));
-    }
-    100% {
-      mask-position: center -25svh;
-      clip-path: inset(0);
-    }
+  main[data-crossing] .landing-track::after {
+    height: var(--departure);
   }
-  @keyframes leave-dock {
-    from {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    to {
-      transform: translateY(17svh);
-      opacity: 0;
-      pointer-events: none;
-    }
+  main[data-crossing] .landing-stage {
+    /* The extra space when a toolbar disappears belongs to the track.
+       Only a truly tall drawer or text at larger sizes needs to move. */
+    flex: none;
+    min-height: 100svh;
+    position: sticky;
+    top: calc(-1 * var(--overrun, 0px));
+    bottom: calc(100% - 100svh - var(--overrun, 0px));
+  }
+  main[data-crossing] .landing:not([data-away]) :is(.landing-content, .landing-next > *, .landing-dock > *) {
+    pointer-events: auto;
+  }
+  main[data-crossing] .landing[data-away='far'] .landing-stage {
+    opacity: 0;
+  }
+  main[data-crossing] .landing[data-away='near'] .landing-content::before {
+    opacity: var(--veil);
+  }
+  main[data-crossing] .landing[data-away='near'] :is(.landing-dock, .landing-next) {
+    opacity: var(--actions);
+    translate: 0 calc(1.5rem * (1 - var(--actions)));
+  }
+  /* The deck takes flight independently of its heading and labels. */
+  .landing[data-away='near'] .landing-content > :not(.deck-panel),
+  .landing[data-away='near'] .deck-panel > p,
+  .landing[data-away='near'] .deck-lineup > header,
+  .landing[data-away='near'] .deck-lineup li > p,
+  .landing[data-away='near'] .card-elixir {
+    opacity: var(--copy);
+    translate: 0 calc(-0.9rem * (1 - var(--copy)));
+  }
+  .landing[data-away='near'] .deck-lineup li > p,
+  .landing[data-away='near'] .card-elixir {
+    opacity: var(--labels);
+  }
+  .landing[data-away='near'] .deck-lineup li,
+  .landing[data-away='near'] .deck-choice .card-ribbon > :not(.sr-only) {
+    transform: var(--flight);
+    opacity: var(--face);
+  }
+  /* At the clock the two rows unfold in sequence and deal from the right. */
+  .landing.collection[data-away='near'] .landing-content > section:first-child,
+  .landing.delivery[data-away='near'] .landing-content > label {
+    opacity: 1;
+    translate: none;
+  }
+  .landing.collection[data-away='near'] section:first-child > :not(ul),
+  .landing.delivery[data-away='near'] :is(.deck-choice select, .deck-choice > svg) {
+    opacity: var(--copy);
+  }
+  .landing.collection[data-away='near'] section:first-child li {
+    opacity: var(--unfold);
+    transform-origin: 95% 50%;
+    transform: translateX(calc(0.7rem * (1 - var(--unfold))))
+      scale(calc(0.7 + 0.3 * var(--unfold)), calc(0.45 + 0.55 * var(--unfold)));
+  }
+  .landing.collection[data-away='near'] .card-ribbon > :not(.sr-only) {
+    opacity: var(--deal, 1);
+    transform: translateX(calc(76% * (1 - var(--deal, 1)))) rotate(calc(8deg * (1 - var(--deal, 1))));
+  }
+  .landing.delivery[data-away='near'] .landing-content > label {
+    color: color-mix(in srgb, currentColor calc(100% * var(--copy)), transparent);
+  }
+  .landing.delivery[data-away='near'] .landing-content > div:last-child {
+    opacity: var(--actions);
+    translate: calc(1.45rem * (1 - var(--actions))) 0;
+  }
+}
+
+/* One control covers the courier and its caption. It lives below the app
+   controls, so fields and the deck drawer always win a tap. */
+.helm {
+  contain: layout paint;
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: clip;
+}
+.helm[data-course] {
+  visibility: visible;
+}
+.helm[data-course='bridge'] .island-course,
+.helm[data-course='island'] .bridge-course,
+.helm[data-sailing] .course-start,
+.helm[data-sailing] .course-resume,
+.helm:not([data-sailing]) .course-pause,
+.helm:not([data-sailing]) .course-stop {
+  display: none;
+}
+.helm .courier-control {
+  position: absolute;
+  pointer-events: auto;
+  left: var(--ship-x);
+  top: var(--ship-y);
+  width: var(--ship-width);
+  height: var(--ship-height);
+  transform: translate(-50%, -100%);
+  border-radius: var(--radius-panel);
+  cursor: pointer;
+  padding: 0;
+}
+.helm .courier-control:focus-visible {
+  outline: none;
+}
+.helm .courier-control:focus-visible .course-label {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-badge);
+}
+.course-label {
+  font-family: var(--font-heading);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-small--line-height);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  min-width: 6rem;
+  color: var(--color-ink);
+  text-shadow: 0 1px 5px var(--color-page);
+  left: calc(50% + (1 - var(--passage)) * (100vw - var(--ship-x) - 4.25rem));
+  top: calc(100% - (1 - var(--passage)) * 4svh + var(--passage) * (92svh - var(--ship-y)));
+  transform: translate(-50%, -50%);
+}
+.course-label::before {
+  content: '';
+  grid-area: 1/1;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -0.75rem -1.7rem;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--color-page) 90%, transparent) 5%,
+    color-mix(in srgb, var(--color-page) 76%, transparent) 31%,
+    transparent 70%
+  );
+}
+.course-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  grid-area: 1/1;
+  opacity: clamp(0, 2.5 - var(--passage) * 4, 1);
+  translate: 0 calc(-0.75rem * var(--passage));
+}
+.course-travel {
+  grid-area: 1/1;
+  display: grid;
+  gap: 0.5rem;
+  opacity: clamp(0, var(--passage) * 4 - 1.5, 1);
+  translate: 0 calc(0.75rem * (1 - var(--passage)));
+}
+.helm[data-sailing] .course-travel {
+  opacity: 1;
+  translate: none;
+}
+.course-line {
+  position: relative;
+}
+.course-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% * var(--sailed));
+  width: 0.3rem;
+  height: 0.3rem;
+  background: var(--color-accent);
+  transform: translate(-50%, -40%) rotate(45deg);
+  box-shadow: 0 0 0.75rem var(--color-fire);
+}
+.course-line,
+.course-line::before {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--color-outline);
+}
+.course-line::before {
+  content: '';
+  background: var(--color-accent);
+  transform: scaleX(var(--sailed));
+  transform-origin: left;
+}
+main[data-crossing] {
+  position: relative;
+  z-index: 1;
+}
+main[data-crossing] .landing[data-away='near'] :is(.landing-content, .landing-next > *, .landing-dock > *) {
+  pointer-events: var(--available);
+}
+@media (min-width: 56.25rem), (min-width: 30rem) and (min-aspect-ratio: 4/3) {
+  .course-label {
+    left: 50%;
+    top: calc(100% + (1 - var(--passage)) * min(9svh, 6rem) + var(--passage) * (92svh - var(--ship-y)));
+    font-size: var(--text-label);
+  }
+}
+@media (min-width: 30rem) and (min-height: 40rem) and (max-width: 56.24rem) and (max-aspect-ratio: 4/3) {
+  .course-label {
+    left: calc(50% + (1 - var(--passage)) * (100vw - var(--ship-x) - 17vw));
+  }
+}
+
+/* A compact native picker has no room for its ribbon at rest. Reserve
+   absolute positions for the eight faces so they still reach the picker. */
+@media (max-height: 43.75rem) and (prefers-reduced-motion: no-preference) {
+  main[data-crossing] .deck-choice > span {
+    display: block;
+    visibility: hidden;
+  }
+  main[data-crossing] .landing[data-away='near'] .deck-choice > span {
+    visibility: visible;
+    opacity: var(--lift);
   }
 }
