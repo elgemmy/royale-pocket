@@ -3,6 +3,30 @@
   Only icons listed here can be used. To add one, copy its inner SVG elements from lucide.dev.
 */
 export const iconPaths = {
+  pause: (
+    <>
+      <rect x="14" y="3" width="5" height="18" rx="1" />
+      <rect x="5" y="3" width="5" height="18" rx="1" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19.5a.5.5 0 0 0-.633-.633l-19.5 6.5a.5.5 0 0 0-.024.937l8.14 3.446a2 2 0 0 1 1.032 1.032z" />
+      <path d="m21.854 2.147-10.94 10.939" />
+    </>
+  ),
+  'arrow-right': (
+    <>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </>
+  ),
+  'arrow-up': (
+    <>
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </>
+  ),
   'arrow-down': (
     <>
       <path d="M12 5v14" />

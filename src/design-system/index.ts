@@ -19,6 +19,7 @@ export {
 } from '@/design-system/primitives/Button';
 export { IconButton } from '@/design-system/primitives/IconButton';
 export { ActionButton, type ActionButtonProps } from '@/design-system/primitives/ActionButton';
+export { Crest } from '@/design-system/primitives/Crest';
 export { Container } from '@/design-system/primitives/Container';
 export { SectionTitle } from '@/design-system/primitives/SectionTitle';
 export { SkipLink } from '@/design-system/primitives/SkipLink';

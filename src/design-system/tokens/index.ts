@@ -8,7 +8,7 @@ export type Theme = (typeof themes)[number];
 
 /** Page background per theme, for the browser chrome (meta theme-color). */
 export const pageColor: Record<Theme, string> = {
-  dark: '#141416',
+  dark: '#070e17',
   light: '#f6f5f2',
 };
 

@@ -11,6 +11,7 @@ const glyphs: Partial<Record<string, IconName>> = {
   fireball: 'flame',
   'the-log': 'trees',
   knight: 'shield',
+  valkyrie: 'hammer',
   archers: 'users',
   goblins: 'users',
   zap: 'zap',
@@ -18,5 +19,11 @@ const glyphs: Partial<Record<string, IconName>> = {
 };
 
 export function cardGlyph(cardId: string): IconName {
+  if (!Object.hasOwn(glyphs, cardId)) return 'sparkles';
   return glyphs[cardId] ?? 'sparkles';
+}
+
+/** Only catalogue entries with a matching painting get a local image URL. */
+export function illustration(id: string): string | undefined {
+  return Object.hasOwn(glyphs, id) ? '/river/cards/' + id + '.webp' : undefined;
 }
