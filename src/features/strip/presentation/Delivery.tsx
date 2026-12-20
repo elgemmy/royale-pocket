@@ -65,7 +65,7 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
               Sharing is unavailable. Try copying the link.
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-5">
+          <div className="delivery-actions flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-5">
             {canShare && (
               <Button size="lg" className="grow px-4 sm:grow-0 sm:px-7" onClick={() => void send()}>
                 <Icon name="send" />
@@ -94,7 +94,7 @@ export function Delivery({ decks, initial, showPreview = false }: DeliveryProps)
                   session?.remember({ entry, slug: deck.slug, line });
                 }
               }}
-              className="inline-flex tap-target grow items-center justify-center gap-1.5 text-label font-medium text-ink-soft hover:text-accent sm:grow-0"
+              className="inline-flex tap-target grow items-center justify-center gap-1.5 rounded-full text-label font-medium text-ink-soft hover:text-accent sm:grow-0"
             >
               {canShare ? 'Preview' : 'See what they’ll see'} <Icon name="arrow-right" />
             </Link>

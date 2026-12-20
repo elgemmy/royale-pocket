@@ -100,8 +100,11 @@
   .delivery .landing-dock {
     width: min(22rem, 100vw - 2 * var(--spacing-gutter));
   }
-  .delivery .landing-dock a {
-    padding-inline: 0;
+  .delivery-actions {
+    column-gap: 0.5rem;
+  }
+  .delivery-actions a {
+    background: color-mix(in srgb, var(--color-page) 90%, transparent);
   }
   .delivery .landing-content {
     gap: 0.9rem;

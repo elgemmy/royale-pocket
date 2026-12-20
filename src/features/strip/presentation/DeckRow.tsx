@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 
 import { Icon } from '@/design-system';
@@ -9,20 +10,23 @@ import { deckPath } from '@/shared/config/routes';
 /** One deck as a single tappable row. Its page holds Play and Make ready. */
 export function DeckRow({ deck, ready = false }: { deck: DeckView; ready?: boolean }) {
   const elixir = formatElixir(deck.cards);
+  const ribbon = useId();
   return (
     <Link
       to={deckPath(deck.slug)}
-      aria-label={`${deck.name}, ${elixir} average elixir${ready ? ', Ready' : ''}`}
+      aria-label={`${deck.name}, ${ready ? 'Ready, ' : ''}${elixir} average elixir`}
+      aria-describedby={ribbon}
       className="group flex tap-target min-w-0 flex-col gap-2.5 rounded-card border border-line bg-panel/90 px-4 py-3 transition-colors duration-200 ease-out hover:border-accent sm:px-5 sm:py-4"
     >
       <span className="flex items-center gap-2">
-        <span className="truncate font-heading text-body font-medium">{deck.name}</span>
+        {/* Keep the words separate when voice control reads the flex row as plain text. */}
+        <span className="truncate font-heading text-body font-medium">{deck.name}</span>{' '}
         {ready && (
           <span className="flex items-center gap-1 text-small text-accent">
             <Icon name="star" className="size-3.5 fill-accent" />
             Ready
           </span>
-        )}
+        )}{' '}
         <span className="ml-auto flex flex-none items-center gap-1 text-label font-medium tabular-nums">
           <Icon name="droplet" className="size-4 fill-elixir/25 text-elixir" />
           {elixir}
@@ -32,7 +36,7 @@ export function DeckRow({ deck, ready = false }: { deck: DeckView; ready?: boole
           className="ml-1 size-4 text-ink-muted transition-transform group-hover:motion-safe:translate-x-1"
         />
       </span>
-      <CardRibbon cards={deck.cards} />
+      <CardRibbon descriptionId={ribbon} cards={deck.cards} />
     </Link>
   );
 }

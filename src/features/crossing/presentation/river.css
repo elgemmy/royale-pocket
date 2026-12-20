@@ -162,7 +162,7 @@
         90deg,
         color-mix(in srgb, var(--color-page) 94%, transparent),
         color-mix(in srgb, var(--color-page) 88%, transparent) 28%,
-        color-mix(in srgb, var(--color-page) 79%, transparent) 43%,
+        color-mix(in srgb, var(--color-page) var(--river-tint, 79%), transparent) var(--river-edge, 43%),
         transparent 62%
       );
   }
@@ -212,6 +212,11 @@
 }
 
 @media (min-aspect-ratio: 4/3) and (max-height: 40rem) and (min-width: 30rem) {
+  /* Here the text reaches halfway across the screen, over the moon and the water. */
+  .river::after {
+    --river-tint: 88%;
+    --river-edge: 50%;
+  }
   .landing .landing-column,
   .landing:first-child .landing-column {
     width: 49%;
