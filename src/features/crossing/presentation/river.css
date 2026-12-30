@@ -299,6 +299,11 @@
    a little way into the water on either side. Native sticky positioning
    holds each end while the ship carries the cards to and from shore. */
 @media (prefers-reduced-motion: no-preference) {
+  /* A screen of open water between stops, so one swipe is part of a crossing and
+     not all of it. It does not wait for the artwork, which would move the page. */
+  .landing:not(:last-child) {
+    margin-bottom: 100svh;
+  }
   main[data-crossing] {
     /* Rotating cards may briefly project beyond a narrow gutter. Keep
        native sticky positioning and the page's hit area at viewport width. */
@@ -311,10 +316,10 @@
     margin-block: calc(-1 * var(--approach)) calc(-1 * var(--departure));
   }
   main[data-crossing] .landing:not(:first-child) .landing-track {
-    --approach: 36svh;
+    --approach: 72svh;
   }
   main[data-crossing] .landing:not(:last-child) .landing-track {
-    --departure: 36svh;
+    --departure: 72svh;
   }
   main[data-crossing] .landing-track::before,
   main[data-crossing] .landing-track::after {

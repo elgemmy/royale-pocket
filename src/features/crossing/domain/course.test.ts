@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mileAt, riverView } from './course';
+import { glide, mileAt, riverView } from './course';
 
 const piers = [
   { top: 0, mile: 0 },
@@ -45,6 +45,17 @@ describe('the river crossing', () => {
     for (const y of [10, 75, 200, 320, 480]) {
       expect(mileAt(y, crossing)).toBeCloseTo(1 - mileAt(1000 - y, crossing), 8);
     }
+  });
+  it('glides to the scroll position at the same pace on any refresh rate, and stops there', () => {
+    const after = (ms: number, frame: number) => {
+      let mile = 0;
+      for (let time = 0; time < ms; time += frame) mile = glide(mile, 0.5, frame);
+      return mile;
+    };
+    expect(after(96, 16)).toBeCloseTo(after(96, 8), 8);
+    expect(after(16, 16)).toBeLessThan(0.1);
+    expect(after(1200, 16)).toBe(0.5);
+    expect(glide(0.5, 0.5, 16)).toBe(0.5);
   });
   it.each([
     [360, 760],

@@ -32,6 +32,15 @@ export function mileAt(scrollTop: number, marks: readonly Mooring[], still = fal
   return prev.mile;
 }
 
+// Long enough to turn a wheel notch or a flick into a glide, short enough to feel attached to the finger.
+const GLIDE_MS = 140;
+
+/** Closes most of the gap to the scroll position each frame, at the same pace on any refresh rate. */
+export function glide(from: number, to: number, elapsedMs: number): number {
+  const next = to + (from - to) * Math.exp(-elapsedMs / GLIDE_MS);
+  return Math.abs(to - next) < 0.0005 ? to : next;
+}
+
 export function mix(from: number, to: number, t: number) {
   return from + (to - from) * t;
 }

@@ -3,7 +3,7 @@ import { landings } from '@/features/crossing/application/landings';
 import { createPainter } from '@/features/crossing/application/painter';
 import { listenForSignal, type Cue } from '@/features/crossing/application/signal';
 import { loadPlates } from '@/features/crossing/data/plates';
-import { mileAt, type Mooring } from '@/features/crossing/domain/course';
+import { glide, mileAt, type Mooring } from '@/features/crossing/domain/course';
 
 interface Artwork {
   day: boolean;
@@ -59,10 +59,13 @@ export function startVoyage(
     let height = 0;
     let frame = 0,
       last = 0,
+      lastFrame = 0,
       elapsed = 0,
       signalStart = -10,
       lastMile = -1;
     let layoutPending = true;
+    // A new page, or a return from a hidden tab, starts at its position instead of gliding there.
+    let settle = true;
     let cue: { kind: Cue; start: number } | undefined;
     let crossing = false;
     const respond = (kind: Cue) => {
@@ -79,7 +82,10 @@ export function startVoyage(
       passage.start ??= now;
       const distance = destination - passage.from;
       const t = (now - passage.start) / (300 + 600 * Math.abs(distance));
-      if (still || destination !== passage.to || Math.abs(distance) < 0.01 || t >= 1) {
+      const interrupted = destination !== passage.to;
+      if (still || interrupted || Math.abs(distance) < 0.01 || t >= 1) {
+        // A finished pan is already where it was going. A scroll takes over with a glide.
+        settle = !interrupted;
         passage = undefined;
         return destination;
       }
@@ -102,7 +108,10 @@ export function startVoyage(
       const { still } = view;
       stages.alignFocus();
       pilot?.step(now);
-      const mile = position(now);
+      const target = position(now);
+      const mile = still || settle || passage ? target : glide(lastMile, target, now - lastFrame);
+      settle = false;
+      lastFrame = now;
       if (layoutPending || mile !== lastMile || (!still && now - last >= 1000 / 24)) {
         if (!still && last) elapsed += Math.min(0.2, (now - last) / 1000);
         const multiple = marks.length > 1;
@@ -139,6 +148,7 @@ export function startVoyage(
         cancelAnimationFrame(frame);
         frame = 0;
         last = 0;
+        settle = true;
       } else schedule();
     }
     const unsubscribe = listenForSignal(() => {
@@ -163,6 +173,7 @@ export function startVoyage(
       pilot?.hide();
       if (routeChanged) {
         cue = undefined;
+        settle = true;
         crossing = false;
         signalStart = -10;
         passage = view.forward && !view.still && lastMile >= 0 ? { from: lastMile } : undefined;
