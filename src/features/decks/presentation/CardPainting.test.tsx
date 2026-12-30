@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { cardGlyph, illustration } from './cardGlyphs';
+import { cardGlyph, cardInitials, illustration } from './cardGlyphs';
 import { CardPainting } from './CardPainting';
 
 const paintings = import.meta.glob('/public/river/cards/*.webp', { query: '?url' });
@@ -16,22 +16,31 @@ describe('card paintings', () => {
     }
     for (const id of ['constructor', '__proto__', 'toString', 'other', '/example']) {
       expect(illustration(id)).toBeUndefined();
-      expect(cardGlyph(id)).toBe('sparkles');
+      expect(cardGlyph(id)).toBeUndefined();
     }
   });
 
   it('keeps a glyph and hides a failed illustration, including in a ribbon', () => {
-    const { container, rerender } = render(<CardPainting id="hog-rider" />);
+    const { container, rerender } = render(<CardPainting card={{ id: 'hog-rider', name: 'Hog Rider' }} />);
     const art = container.querySelector('img');
     if (!art) throw new Error('Expected the Hog Rider painting');
     fireEvent.error(art);
     expect(art).not.toBeVisible();
     expect(container.querySelector('svg')).toBeVisible();
 
-    rerender(<CardPainting id="zap" small />);
+    rerender(<CardPainting card={{ id: 'zap', name: 'Zap' }} small />);
     expect(container.querySelector('img')).toBeVisible();
-    rerender(<CardPainting id="other" small />);
+    rerender(<CardPainting card={{ id: 'mega-knight', name: 'Mega Knight' }} small />);
     expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg')).toBeVisible();
+    expect(container).toHaveTextContent('MK');
+  });
+
+  it.each([
+    ['Giant', 'Gi'],
+    ['P.E.K.K.A', 'Pe'],
+    ['Mini P.E.K.K.A', 'MP'],
+    ['X-Bow', 'XB'],
+  ])('shortens %s to %s', (name, initials) => {
+    expect(cardInitials(name)).toBe(initials);
   });
 });

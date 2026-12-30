@@ -37,9 +37,13 @@ is where a friend can receive the link. Play stays within a thumb's reach.
 | `elixir`          | `#D6BCFF`   | `#7542A3`   |
 | `tile-common`     | `#1B3044`   | `#EFEEEC`   |
 | `tile-rare`       | `#3C2B21`   | `#FCEDDE`   |
+| `tile-epic`       | `#2F2447`   | `#EFE5FB`   |
+| `tile-champion`   | `#3D3515`   | `#FBF0C4`   |
 | `tile-legendary`  | `#153B3E`   | `#DFF6ED`   |
 | `glyph-common`    | `#C9E6FF`   | `#5E5E68`   |
 | `glyph-rare`      | `#FFCF87`   | `#9A5A16`   |
+| `glyph-epic`      | `#DCC2FF`   | `#6F3AA3`   |
+| `glyph-champion`  | `#FFE58A`   | `#735500`   |
 | `glyph-legendary` | `#94EBD0`   | `#1F7A58`   |
 | `moon-halo`       | `#CBE6FF`   | `#FFE0A2`   |
 | `mist`            | `#728FAA`   | `#F6E5CB`   |
@@ -69,7 +73,7 @@ Both fonts are self-hosted variable WOFF2 files (OFL), in `public/fonts/`. Type 
 
 - Buttons and tags use fully rounded pills. Fields use tile corners.
 - Large panels: 32px radius on wide screens, 24px on phones.
-- Card tiles: 14px radius.
+- Card tiles: 14px radius. A card without a painting shows its initials on its rarity color.
 - Radius tokens: `rounded-icon` 10px, `rounded-tile` 14px, `rounded-badge` 21px, `rounded-card` 24px, `rounded-panel` 32px, `rounded-full` for pills.
 - Borders are 1px hairlines in `line`; shadows are rare and soft.
 

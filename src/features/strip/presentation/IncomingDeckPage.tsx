@@ -33,7 +33,7 @@ function IncomingDeckArrival() {
   if (!incoming) {
     return (
       <StripMessage title="This deck link doesn’t work">
-        It is incomplete or has a card this prototype does not know. Ask for the link again.
+        It is incomplete or has a card we don’t know. Ask for the link again.
       </StripMessage>
     );
   }

@@ -1,15 +1,31 @@
 import { Icon } from '@/design-system';
-import { cardGlyph, illustration } from '@/features/decks/presentation/cardGlyphs';
+import { type Card } from '@/features/decks/domain/deck';
+import { cardGlyph, cardInitials, illustration } from '@/features/decks/presentation/cardGlyphs';
 
-/** The glyph remains visible while an illustration loads, or if it can't be fetched. */
-export function CardPainting({ id, small = false }: { id: string; small?: boolean }) {
-  const src = illustration(id);
+interface CardPaintingProps {
+  card: Pick<Card, 'id' | 'name'>;
+  small?: boolean;
+}
+
+/** The glyph stays visible while a painting loads or if it can't be fetched. Other cards show initials. */
+export function CardPainting({ card, small = false }: CardPaintingProps) {
+  const src = illustration(card.id);
+  const glyph = cardGlyph(card.id);
   return (
     <>
-      <Icon
-        name={cardGlyph(id)}
-        className={'absolute inset-0 -z-10 m-auto ' + (small ? 'size-4' : 'size-8')}
-      />
+      {glyph ? (
+        <Icon name={glyph} className={'absolute inset-0 -z-10 m-auto ' + (small ? 'size-4' : 'size-8')} />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={
+            'absolute inset-0 -z-10 grid place-items-center font-heading font-medium ' +
+            (small ? 'text-micro' : 'text-heading')
+          }
+        >
+          {cardInitials(card.name)}
+        </span>
+      )}
       {src && (
         <img
           key={src}

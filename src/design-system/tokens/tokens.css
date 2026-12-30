@@ -37,8 +37,12 @@
   --color-glyph-common: #c9e6ff;
   --color-tile-rare: #3c2b21;
   --color-glyph-rare: #ffcf87;
+  --color-tile-epic: #2f2447;
+  --color-glyph-epic: #dcc2ff;
   --color-tile-legendary: #153b3e;
   --color-glyph-legendary: #94ebd0;
+  --color-tile-champion: #3d3515;
+  --color-glyph-champion: #ffe58a;
 
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -175,7 +179,11 @@
     --color-glyph-common: #5e5e68;
     --color-tile-rare: #fcedde;
     --color-glyph-rare: #9a5a16;
+    --color-tile-epic: #efe5fb;
+    --color-glyph-epic: #6f3aa3;
     --color-tile-legendary: #dff6ed;
     --color-glyph-legendary: #1f7a58;
+    --color-tile-champion: #fbf0c4;
+    --color-glyph-champion: #735500;
   }
 }
