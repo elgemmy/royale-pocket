@@ -91,7 +91,7 @@ A reload, fresh sender or direct arrival carries no draft. As with all shared
 links, anyone who has the URL can see the note, including in browser history.
 
 Invitations use the current origin. A link from a loopback server only opens on
-that device. A hosted build needs an index fallback for direct visits to `/play`,
+that device. On Vercel, `vercel.json` serves the index page for direct visits to `/play`,
 `/deck/:slug`, `/deck/:slug/edit`, `/new`, `/share/:slug` and `/welcome`.
 
 The builder at `/new` and `/deck/:slug/edit` reads a pasted Clash Royale or Royale

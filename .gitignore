@@ -27,3 +27,6 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Local link to the Vercel project
+.vercel
