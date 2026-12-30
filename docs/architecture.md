@@ -16,7 +16,7 @@ src/
 
 ## Features and layers
 
-A feature is a product capability with a name a user would recognise: `mascot` (Kip), `decks`, `sharing`, `landing`. Each feature is split into layers with one job each:
+A feature is a product capability with a name a user would recognise: `crossing`, `strip`, `decks`, `sharing`, `landing`. Each feature is split into layers with one job each:
 
 | Layer           | Holds                                                                      | May import                                                                    |
 | --------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ A feature is a product capability with a name a user would recognise: `mascot` (
 
 Layers are optional: a feature only creates the ones it needs (`landing` has only `presentation`). The app shell may import `design-system`, `shared` and any feature's `index.ts`. `design-system` may import only itself and `shared`; `shared` only itself.
 
-Why: the domain stays testable without a browser, data sources can be swapped (a real API instead of `getShowcaseDeck`) without touching components, and features cannot reach into each other's internals, so each one can be rewritten on its own.
+Why: the domain stays testable without a browser, data sources can be swapped (a real API instead of the sample decks) without touching components, and features cannot reach into each other's internals, so each one can be rewritten on its own.
 
 Features in this repo:
 
@@ -36,9 +36,8 @@ Features in this repo:
 | ---------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `crossing` | `River`, `Landing`, `NextStop`, `lightBeacon`                                                                     | The scroll-linked courier, scenery and shared section layout.                    |
 | `strip`    | `StripHomePage`, `SavedDeckPage`, `ShareDeckPage`, `IncomingDeckPage`, `DeliveryDraftProvider`, `useEditDelivery` | Ready, local deck storage, launch links and invitations.                         |
-| `mascot`   | `KipStage`, `KipHandle`, `KipPose`, `KipGesture`, `KipMotion`                                                     | The earlier Kip art and rig remain available outside the active app.             |
-| `decks`    | `Deck`, `Card`, `getShowcaseDeck`, `DeckTicket`, `CardTile`, `CardRibbon`, elixir helpers                         | The deck model and its ticket view.                                              |
-| `sharing`  | `getDeckShareUrl`, `CopyLinkButton`, `ShareLinkField`, URL utils                                                  | Deck links and the clipboard. Knows nothing about decks beyond a slug.           |
+| `decks`    | `CardTile`, `CardRibbon`                                                                                          | Card artwork, as single tiles and as an eight-card ribbon.                       |
+| `sharing`  | `CopyLinkButton`                                                                                                  | Copies a link, with a manual fallback. Knows nothing about decks.                |
 | `landing`  | `LandingPage`                                                                                                     | The three-stop guide at `/welcome` links into the working collection and sender. |
 
 ### The crossing
@@ -100,16 +99,16 @@ See [the artwork guide](../art/river/README.md) to repaint the scenery and cards
 ## Imports
 
 - Across folders, always import through the `@/` alias (`@/features/decks`, `@/design-system`). `../` imports are a lint error, so every cross-folder dependency is visible in the import path and checkable.
-- From outside a feature, import only its index: `@/features/decks`, never `@/features/decks/presentation/DeckTicket`.
+- From outside a feature, import only its index: `@/features/decks`, never `@/features/decks/presentation/CardTile`.
 - From outside the design system, import only `@/design-system`. Inside it, import the specific file to avoid cycles.
 
 ## Design tokens and the design system
 
 `src/design-system/tokens/tokens.css` is the only place colors, type, radii, spacing names, breakpoints and easings are defined. They are Tailwind v4 `@theme` variables, so each one is both a CSS variable (`var(--color-panel)`) and a utility (`bg-panel`). Tailwind's own palette, type scale, radii, easings and breakpoints are cleared, so off-brand classes like `bg-blue-500` or `rounded-xl` do not exist. The light theme overrides the same variable names under `<html data-theme="light">`, so controls can use the same utilities. The river also selects the matching painted plates.
 
-The reasons behind the values are in [`design/identity.md`](design/identity.md). The few values JavaScript needs are mirrored in `tokens/index.ts`, and `tokens.test.ts` fails if the two drift. `src/test/identity.test.ts` fails if a raw color appears anywhere outside the token sheet (Kip's SVG art excepted).
+The reasons behind the values are in [`design/identity.md`](design/identity.md). The few values JavaScript needs are mirrored in `tokens/index.ts`, and `tokens.test.ts` fails if the two drift. `src/test/identity.test.ts` fails if a raw color appears anywhere outside the token sheet.
 
-Build UI from the primitives in `@/design-system` (`Button`, `ButtonLink`, `buttonStyles`, `ActionButton`, `IconButton`, `Icon`, `Container`, `SectionTitle`, `Tag`, `Reveal`, `ThemeToggle`, …). Add a primitive when two features need the same piece; keep one-off layout in the feature.
+Build UI from the primitives in `@/design-system` (`Button`, `ButtonLink`, `buttonStyles`, `ActionButton`, `IconButton`, `Icon`, `Container`, `Crest`, `ThemeToggle`, …). Add a primitive when two features need the same piece; keep one-off layout in the feature.
 
 ## Mobile first
 
@@ -122,11 +121,11 @@ Every layout starts from a phone and grows:
 
 ## Motion
 
-Animations use the token easings and are opt-in: `motion-safe:` utilities, the `Reveal` primitive, or feature CSS inside `@media (prefers-reduced-motion: no-preference)`. `design-system/styles/motion.css` turns everything off for visitors who ask for reduced motion. Content is visible by default; reveals only hide what starts below the fold, so nothing depends on JavaScript running to be seen.
+Animations use the token easings and are opt-in: `motion-safe:` utilities or feature CSS inside `@media (prefers-reduced-motion: no-preference)`. `design-system/styles/motion.css` turns everything off for visitors who ask for reduced motion. Content is visible by default and never waits for an animation.
 
 ## Routing
 
-Routes are declared in `src/app/router.tsx`; path strings live in `src/shared/config/routes.ts` and every link uses those constants. Pages that are designed but not built yet route to a "coming soon" page rather than a dead link. The landing page is bundled eagerly because it is the entry point; lazy-load later pages with `route.lazy`.
+Routes are declared in `src/app/router.tsx`; path strings live in `src/shared/config/routes.ts` and every link uses those constants. Lazy-load later pages with `route.lazy`.
 
 ## Testing
 

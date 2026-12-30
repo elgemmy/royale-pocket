@@ -19,7 +19,6 @@ coverage/
 .npmrc
 
 # Pencil sources carry an account-linked file token, so every copy stays local.
-# Their exports and referenced images are committed under docs/design/.
 *.pen
 
 # Editors and OS

@@ -30,10 +30,6 @@
   --color-outline: #b2cade5e;
   --color-elixir: #d6bcff;
 
-  /* Scenery behind Kip. */
-  --color-hill: #1c1a26;
-  --color-star: #f5f4f2b3;
-  --color-glow: #fbce4030;
   --color-shadow: #0000008c;
 
   /* Card tiles by rarity. */
@@ -43,18 +39,6 @@
   --color-glyph-rare: #ffcf87;
   --color-tile-legendary: #153b3e;
   --color-glyph-legendary: #94ebd0;
-
-  /* Kip. The same in both themes except his outline. */
-  --color-kip-skin: #b9a3ff;
-  --color-kip-skin-shade: #8f77ee;
-  --color-kip-coat: #6a3fd1;
-  --color-kip-coat-shade: #4b2a9e;
-  --color-kip-collar: #eee8ff;
-  --color-kip-crown: #fbce40;
-  --color-kip-crown-shade: #f89d08;
-  --color-kip-blush: #fb9baf;
-  --color-kip-eye: #0b0c10;
-  --color-kip-line: #ffffff;
 
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -111,8 +95,6 @@
   --container-page: 90rem;
   --container-content: 65rem;
   --container-title: 51.25rem;
-  --container-headline: 47.5rem;
-  --container-copy: 37.5rem;
   --container-lead: 30rem;
 
   /* Mobile first: unprefixed utilities are the phone layout, each breakpoint adds to it. */
@@ -126,36 +108,6 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-in-out: ease-in-out;
-
-  --animate-rise: rise 0.6s var(--ease-out) both;
-  --animate-fade-in: fade-in 0.9s ease-out 0.25s both;
-  --animate-twinkle: twinkle 4.6s ease-in-out infinite;
-  --animate-nudge: nudge 0.9s ease-in-out infinite;
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes twinkle {
-    50% {
-      opacity: 0.3;
-    }
-  }
-
-  @keyframes nudge {
-    50% {
-      transform: translateY(4px);
-    }
-  }
 }
 
 /* Canvas reads these at runtime, even when no utility names them. */
@@ -217,9 +169,6 @@
     --color-ensign: #b83e28;
     --color-card-veil: #f9f8ef;
 
-    --color-hill: #ece8f7;
-    --color-star: #8f77ee80;
-    --color-glow: #fbce4052;
     --color-shadow: #18181b2e;
 
     --color-tile-common: #efeeec;
@@ -228,7 +177,5 @@
     --color-glyph-rare: #9a5a16;
     --color-tile-legendary: #dff6ed;
     --color-glyph-legendary: #1f7a58;
-
-    --color-kip-line: #18181b;
   }
 }

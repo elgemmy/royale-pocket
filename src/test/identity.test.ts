@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 /*
   Guards the visual identity: colors are defined once, in the token sheet, and used by name everywhere
-  else. Kip's SVG art is exempt because his palette is part of the drawing.
+  else.
 */
 const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx,css}', '!/src/**/*.test.{ts,tsx}'], {
   query: '?raw',

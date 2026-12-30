@@ -45,7 +45,7 @@ describe('CopyLinkButton', () => {
     const onCopied = vi.fn();
     render(
       <AnnouncerProvider>
-        <CopyLinkButton url={url} label="Share link" icon="link" onCopied={onCopied} />
+        <CopyLinkButton url={url} label="Share link" icon="send" onCopied={onCopied} />
       </AnnouncerProvider>,
     );
 

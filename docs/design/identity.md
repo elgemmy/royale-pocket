@@ -56,28 +56,6 @@ The scenery uses separate painted plates for the bright and dark skies, mountain
 and towns. Water, the lantern, glints, edge fades and the moon halo sample the
 active tokens. The canvas contains no text, targets or required instructions.
 
-## Previous mascot
-
-Kip's rig, artwork and original palette stay in the repository as a separate
-feature. The new crossing has no dependency on the rig. The archived design
-boards show the earlier landing page.
-
-Kip is a small lilac king in a violet coat with a gold crown. He is a flat vector drawing: one fill and one darker shade per part, a short white highlight, an even outline, and black oval eyes with white glints.
-
-| Part (token `kip-*`) | Fill                        | Shade                    |
-| -------------------- | --------------------------- | ------------------------ |
-| Skin                 | `#B9A3FF`                   | `#8F77EE`                |
-| Coat                 | `#6A3FD1`                   | `#4B2A9E`                |
-| Collar tint          | `#EEE8FF`                   |                          |
-| Crown                | `#FBCE40`                   | `#F89D08`                |
-| Blush                | `#FB9BAF`                   |                          |
-| Eyes                 | `#0B0C10` with white glints |                          |
-| Outline              | white on dark pages         | `#18181B` on light pages |
-
-Why these colours: the body is one purple family, so the gold crown stands out and becomes the brand mark. Purple and gold read as royalty at a glance. The crown must stay gold, so Kip never gets a yellow, lime or peach skin.
-
-Poses: **greeting** (hero, lifting his crown) and **champion** (share section, holding a card up, crown floating). The former app icon was his head on a graphite tile. The current icon carries the crown and two waves.
-
 ## Typography
 
 | Role                 | Family | Weight     | Notes                                                                        |

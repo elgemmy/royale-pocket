@@ -21,16 +21,11 @@ export { IconButton } from '@/design-system/primitives/IconButton';
 export { ActionButton, type ActionButtonProps } from '@/design-system/primitives/ActionButton';
 export { Crest } from '@/design-system/primitives/Crest';
 export { Container } from '@/design-system/primitives/Container';
-export { SectionTitle } from '@/design-system/primitives/SectionTitle';
 export { SkipLink } from '@/design-system/primitives/SkipLink';
-export { Tag } from '@/design-system/primitives/Tag';
 export { VisuallyHidden } from '@/design-system/primitives/VisuallyHidden';
 
 export { AnnouncerProvider } from '@/design-system/feedback/AnnouncerProvider';
 export { useAnnounce } from '@/design-system/feedback/useAnnounce';
-
-export { Reveal, type RevealProps } from '@/design-system/motion/Reveal';
-export { type RevealVariant, useReveal } from '@/design-system/motion/useReveal';
 
 export { THEME_STORAGE_KEY } from '@/design-system/theme/themeDom';
 export { ThemeProvider } from '@/design-system/theme/ThemeProvider';
