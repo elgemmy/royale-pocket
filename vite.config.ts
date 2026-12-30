@@ -15,14 +15,10 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         /*
-          Long-lived chunks: the framework and Kip's artwork change far less often than the app code,
-          so splitting them out lets returning visitors keep them cached across deploys.
+          The framework changes far less often than the app code, so splitting it out lets returning visitors keep it cached across deploys.
         */
         codeSplitting: {
-          groups: [
-            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
-            { name: 'kip-art', test: /src[\\/]features[\\/]mascot[\\/]data[\\/]art[\\/]/ },
-          ],
+          groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ }],
         },
       },
     },

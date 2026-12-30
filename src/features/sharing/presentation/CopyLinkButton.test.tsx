@@ -45,7 +45,7 @@ describe('CopyLinkButton', () => {
     const onCopied = vi.fn();
     render(
       <AnnouncerProvider>
-        <CopyLinkButton url={url} label="Share link" icon="link" onCopied={onCopied} />
+        <CopyLinkButton url={url} label="Share link" icon="send" onCopied={onCopied} />
       </AnnouncerProvider>,
     );
 
@@ -56,5 +56,12 @@ describe('CopyLinkButton', () => {
     expect(
       await screen.findByText('The link could not be copied. Select it and copy it by hand.'),
     ).toBeInTheDocument();
+    const fallback = screen.getByRole('textbox', { name: 'Copy this link by hand' });
+    expect(fallback).toHaveValue(url);
+    expect(fallback).toHaveAttribute('readonly');
+    stubClipboard(() => Promise.resolve());
+    await user.click(screen.getByRole('button', { name: 'Copy failed' }));
+    expect(onCopied).toHaveBeenCalledOnce();
+    expect(fallback).not.toBeInTheDocument();
   });
 });

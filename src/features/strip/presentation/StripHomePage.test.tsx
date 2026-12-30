@@ -48,7 +48,7 @@ describe('StripHomePage', () => {
     document.removeEventListener('click', blockNavigation);
   });
 
-  it('opens on the Ready deck with one tap to play, and two plain recent rows under it', () => {
+  it('opens on the Ready deck with one tap to play, and two recent deck previews under it', () => {
     renderHome();
 
     expect(readyName()).toBe('2.6 Hog Cycle');
@@ -57,7 +57,10 @@ describe('StripHomePage', () => {
       'https://link.clashroyale.com/deck/en?deck=26000021;26000014;26000038;26000030;26000010;27000000;28000000;28000011',
     );
     expectRecents(['Hog Knight', 'Tesla Hog']);
-    expect(screen.getByRole('link', { name: /^Tesla Hog,/ })).toHaveAttribute('href', '/deck/tesla-hog');
+    expect(screen.getByRole('link', { name: 'Tesla Hog, 2.8 average elixir' })).toHaveAttribute(
+      'href',
+      '/deck/tesla-hog',
+    );
     expect(
       within(screen.getByRole('region', { name: 'Recent' })).queryByRole('button'),
     ).not.toBeInTheDocument();
@@ -66,7 +69,7 @@ describe('StripHomePage', () => {
   it('opens a recent deck, makes it Ready there, keeps the old one as a recent, and remembers it', async () => {
     const { unmount } = renderHome();
 
-    await userEvent.click(screen.getByRole('link', { name: /^Tesla Hog,/ }));
+    await userEvent.click(screen.getByRole('link', { name: 'Tesla Hog, 2.8 average elixir' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Tesla Hog' })).toBeInTheDocument();
     expect(screen.getByText('Your deck')).toBeInTheDocument();
     expect(screen.queryByText('A deck sent to you')).not.toBeInTheDocument();
@@ -88,8 +91,25 @@ describe('StripHomePage', () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: /^Archer Cycle,/ })).toBeInTheDocument();
-    const readyRow = screen.getByRole('link', { name: /^2.6 Hog Cycle,.*Ready$/ });
+    const readyRow = screen.getByRole('link', { name: '2.6 Hog Cycle, Ready, 2.6 average elixir' });
     expect(within(readyRow).getByText('Ready')).toBeInTheDocument();
+  });
+
+  it('keeps the deck label in reading order and describes its eight cards separately', async () => {
+    renderHome();
+    await userEvent.click(screen.getByRole('button', { name: /All decks/ }));
+    const rows = screen.getAllByRole('link', { name: 'Tesla Hog, 2.8 average elixir' });
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row).toHaveAccessibleDescription(
+        'Hog Rider, Ice Spirit, Skeletons, Fireball, Valkyrie, Tesla, Zap, The Log',
+      );
+    }
+    const ready = screen.getByRole('link', { name: '2.6 Hog Cycle, Ready, 2.6 average elixir' });
+    expect(ready).toHaveTextContent('2.6 Hog Cycle Ready 2.6');
+    expect(ready).toHaveAccessibleDescription(
+      'Hog Rider, Musketeer, Ice Golem, Ice Spirit, Skeletons, Cannon, Fireball, The Log',
+    );
   });
 
   it('renders a heading and the shared panel when there is no Ready deck', () => {

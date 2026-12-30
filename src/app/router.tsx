@@ -4,12 +4,19 @@ import { RootLayout } from '@/app/layout/RootLayout';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorPage } from '@/app/pages/RouteErrorPage';
 import { LandingPage } from '@/features/landing';
-import { IncomingDeckPage, SavedDeckPage, ShareDeckPage, StripHomePage } from '@/features/strip';
+import {
+  EditDeckPage,
+  IncomingDeckPage,
+  NewDeckPage,
+  SavedDeckPage,
+  ShareDeckPage,
+  StripHomePage,
+} from '@/features/strip';
 import { routes } from '@/shared/config/routes';
 
 /*
-  The prototype opens straight on the strip: no sign-in, no welcome screen. The marketing page moves to
-  /welcome, and its sign-in and get-started links lead into the strip instead of a "coming soon" page.
+  Open straight on the Ready deck. The guide is at /welcome. Keep any older account links
+  pointing at the launcher.
 */
 export const router = createBrowserRouter([
   {
@@ -19,6 +26,8 @@ export const router = createBrowserRouter([
       { path: routes.home, Component: StripHomePage },
       { path: routes.play, Component: IncomingDeckPage },
       { path: routes.deck, Component: SavedDeckPage },
+      { path: routes.newDeck, Component: NewDeckPage },
+      { path: routes.editDeck, Component: EditDeckPage },
       { path: routes.share, Component: ShareDeckPage },
       { path: routes.welcome, Component: LandingPage },
       { path: routes.signIn, element: <Navigate to={routes.home} replace /> },

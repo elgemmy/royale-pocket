@@ -1,7 +1,5 @@
-/*
-  Only these rarities have tile colors in the design tokens. Add a token pair before adding a rarity.
-*/
-export type Rarity = 'common' | 'rare' | 'legendary';
+/* Each rarity has a tile and glyph color in the design tokens. Add that pair before adding a rarity. */
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'champion';
 
 export const DECK_SIZE = 8;
 

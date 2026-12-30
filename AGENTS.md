@@ -38,8 +38,8 @@ npm run format       # Prettier (also sorts Tailwind classes)
 
 - No secrets in the repo, ever. Local values go in `.env.local` (git-ignored); document new variables in `.env.example`.
 - Every `VITE_*` variable ships in the public bundle. Anything secret belongs on a server, not in the frontend.
-- Pencil `.pen` files carry an account-linked token and are git-ignored everywhere; commit their PNG exports instead.
-- `dangerouslySetInnerHTML` is only for bundled, trusted assets (Kip's SVG art). Never pass user or network data to it.
+- Pencil `.pen` files carry an account-linked token and are git-ignored everywhere.
+- Do not use `dangerouslySetInnerHTML`. Nothing in the app needs it.
 - CI runs a gitleaks scan over the full history on every push and pull request, and `npm audit` on production dependencies.
 - Pin GitHub Actions to commit SHAs. Dependency versions are exact; `overrides` in package.json patches a vulnerable transitive package until upstream catches up.
 

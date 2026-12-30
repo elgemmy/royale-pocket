@@ -3,9 +3,9 @@
 useDefault = true
 
 [allowlist]
-description = "Known false positives: Kip's rig alphabet and the strip's localStorage key name."
+description = "Known false positives: an encoding alphabet in old commits and the strip's localStorage key name."
 regexes = [
-  # Kip's rig encodes bone weights with this 64-character alphabet; it is not a key.
+  # A removed feature encoded data with this alphabet. The scan covers the full history, so keep it.
   '''ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_''',
   # STORAGE_KEY in src/features/strip/data/storage.ts is a localStorage key name, not a secret.
   '''royale-pocket\.launch-strip\.v1''',
