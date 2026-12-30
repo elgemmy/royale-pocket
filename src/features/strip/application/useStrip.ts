@@ -10,8 +10,11 @@ import {
   readIncoming,
   readyDeckOf,
   recentDecks,
+  removeDeck,
+  sameCards,
   type SavedDeck,
   type StripState,
+  updateDeck,
 } from '@/features/strip/domain/strip';
 
 export interface DeckView {
@@ -43,6 +46,13 @@ export function useStrip() {
     setState(next);
     setSaveFailed(!saveStrip(next));
   };
+  /** For the deck form: a change that can't be stored is not applied, so the player can try again. */
+  const store = (next: StripState) => {
+    const stored = saveStrip(next);
+    setSaveFailed(!stored);
+    if (stored) setState(next);
+    return stored;
+  };
   const ready = readyDeckOf(state);
 
   return {
@@ -60,6 +70,16 @@ export function useStrip() {
     keep: (name: string, cardIds: readonly string[]) => {
       commit(keepDeck(state, { name, cardIds }, Date.now()));
     },
+    /** Saves a new deck. Returns its slug, or null when the browser did not store it. */
+    add: (name: string, cardIds: readonly string[]) => {
+      const next = keepDeck(state, { name, cardIds }, Date.now());
+      const added = next.decks.find((deck) => sameCards(deck.cardIds, cardIds));
+      return store(next) && added ? added.slug : null;
+    },
+    /** Both return false when the browser did not store the change. */
+    update: (slug: string, name: string, cardIds: readonly string[]) =>
+      store(updateDeck(state, slug, { name, cardIds })),
+    remove: (slug: string) => store(removeDeck(state, slug)),
   };
 }
 

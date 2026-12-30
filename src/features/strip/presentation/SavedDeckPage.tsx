@@ -4,6 +4,7 @@ import { useStrip } from '@/features/strip/application/useStrip';
 import { Delivery } from '@/features/strip/presentation/Delivery';
 import { DeckPage } from '@/features/strip/presentation/DeckPage';
 import { StripMessage } from '@/features/strip/presentation/StripMessage';
+import { editDeckPath } from '@/shared/config/routes';
 
 /** Opens a saved deck by its identity, not by matching a share link's cards. */
 export function SavedDeckPage() {
@@ -26,6 +27,7 @@ export function SavedDeckPage() {
         }}
         action={{
           kind: 'make-ready',
+          editPath: editDeckPath(deck.slug),
           isReady: strip.ready?.slug === deck.slug,
           onMakeReady: () => {
             strip.makeReady(deck.slug);

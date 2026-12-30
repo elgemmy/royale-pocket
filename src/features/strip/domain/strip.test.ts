@@ -9,8 +9,10 @@ import {
   parseState,
   readIncoming,
   recentDecks,
+  removeDeck,
   slugFor,
   type StripState,
+  updateDeck,
 } from './strip';
 
 const card = (id: string, gameId: number, elixir = 3): LaunchCard => ({
@@ -33,6 +35,22 @@ const state: StripState = {
 };
 
 describe('the launch strip domain', () => {
+  it('renames a deck and changes its cards without moving its address', () => {
+    const cardIds = ['i', ...eight.slice(0, 7)];
+    const next = updateDeck(state, 'one', { name: '  New   name ', cardIds });
+    expect(next.decks[1]).toEqual({ slug: 'one', name: 'New name', cardIds });
+    expect(next.readySlug).toBe('ready');
+    expect(updateDeck(state, 'one', { name: ' ', cardIds }).decks[1]?.name).toBe('one');
+  });
+
+  it('deletes a deck, and leaves nothing Ready when it was the Ready one', () => {
+    const next = removeDeck(state, 'one');
+    expect(next.decks.map((saved) => saved.slug)).toEqual(['ready', 'two', 'three']);
+    expect(next.chosenAt).toEqual({ two: 2, three: 1 });
+    expect(next.readySlug).toBe('ready');
+    expect(removeDeck(state, 'ready').readySlug).toBeNull();
+  });
+
   it('builds the game copy-deck link from the game ids, in order', () => {
     expect(gameDeckUrl(catalogue.slice(0, 2))).toBe(
       'https://link.clashroyale.com/deck/en?deck=26000000;26000001',

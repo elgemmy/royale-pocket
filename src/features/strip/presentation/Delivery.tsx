@@ -9,6 +9,7 @@ import { DraftContext } from '@/features/strip/application/deliveryDraft';
 import type { DeckView } from '@/features/strip/application/useStrip';
 import { INVITATION_LIMIT, invitationLine, withInvitation } from '@/features/strip/domain/invitation';
 import { incomingQuery } from '@/features/strip/domain/strip';
+import { field } from '@/features/strip/presentation/fieldStyles';
 import { DeckHero } from '@/features/strip/presentation/DeckHero';
 import { anchors, playPath } from '@/shared/config/routes';
 
@@ -191,7 +192,7 @@ export function Delivery({ decks, initial, showPreview = false, fromDeck = false
           }}
           maxLength={INVITATION_LIMIT}
           placeholder="Can you win in overtime?"
-          className="min-h-13 w-full rounded-tile border border-outline bg-panel px-4 py-3 text-body transition-colors placeholder:text-ink-muted hover:border-accent focus-visible:border-accent"
+          className={field}
         />
         <p id={lineId + '-notice'} className="text-small text-ink-muted">
           Anyone with the link can read this.

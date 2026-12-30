@@ -31,7 +31,7 @@ export interface IncomingDeck {
   cards: LaunchCard[];
 }
 
-const MAX_NAME_LENGTH = 40;
+export const MAX_NAME_LENGTH = 40;
 const GAME_DECK_LINK = 'https://link.clashroyale.com/deck/en?deck=';
 
 export function formatElixir(cards: readonly LaunchCard[]): string {
@@ -130,6 +130,31 @@ export function keepDeck(
     cardIds: [...incoming.cardIds],
   };
   return { ...state, decks: [...state.decks, deck], chosenAt: { ...state.chosenAt, [deck.slug]: now } };
+}
+
+/** Renames a deck or changes its cards. Its slug stays, so its page keeps its address. */
+export function updateDeck(
+  state: StripState,
+  slug: string,
+  change: { name: string; cardIds: readonly string[] },
+): StripState {
+  return {
+    ...state,
+    decks: state.decks.map((deck) =>
+      deck.slug === slug
+        ? { slug, name: cleanName(change.name) || deck.name, cardIds: [...change.cardIds] }
+        : deck,
+    ),
+  };
+}
+
+/** Deletes a deck. Deleting the Ready one leaves none Ready, because picking another is the player's call. */
+export function removeDeck(state: StripState, slug: string): StripState {
+  return {
+    decks: state.decks.filter((deck) => deck.slug !== slug),
+    readySlug: state.readySlug === slug ? null : state.readySlug,
+    chosenAt: Object.fromEntries(Object.entries(state.chosenAt).filter(([key]) => key !== slug)),
+  };
 }
 
 /** Validates stored state. Returns null when it cannot be trusted. */

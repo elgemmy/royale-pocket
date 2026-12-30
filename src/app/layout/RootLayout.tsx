@@ -24,7 +24,9 @@ export function RootLayout() {
   const pier =
     pathname === routes.play || matchPath(routes.share, pathname)
       ? 1
-      : matchPath(routes.deck, pathname)
+      : matchPath(routes.deck, pathname) ||
+          matchPath(routes.editDeck, pathname) ||
+          pathname === routes.newDeck
         ? 0.5
         : 0;
   return (

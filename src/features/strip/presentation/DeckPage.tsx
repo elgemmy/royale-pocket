@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Button, Icon } from '@/design-system';
 import { usePageClock } from '@/features/strip/application/useStrip';
@@ -11,7 +12,7 @@ import { cueCourier, Landing, NextStop } from '@/features/crossing';
 import { anchors } from '@/shared/config/routes';
 
 type DeckPageAction =
-  | { kind: 'make-ready'; isReady: boolean; onMakeReady: () => void }
+  | { kind: 'make-ready'; isReady: boolean; onMakeReady: () => void; editPath?: string }
   | { kind: 'keep'; kept: boolean; onKeep: () => void };
 
 interface DeckPageProps {
@@ -112,6 +113,14 @@ export function DeckPage({ name, cards, sent, line, action, onPlay, message, sto
       <title>{`${name} · Royale Pocket`}</title>
       <StorageNotice problem={storage.problem} saveFailed={storage.saveFailed} />
       <DeckHero label={label} line={line} name={name} cards={cards} />
+      {action.kind === 'make-ready' && action.editPath && (
+        <Link
+          to={action.editPath}
+          className="inline-flex tap-target items-center gap-2 self-start text-label font-medium text-ink-soft hover:text-accent"
+        >
+          <Icon name="pencil" className="size-4" /> Edit deck
+        </Link>
+      )}
     </Landing>
   );
 }

@@ -10,7 +10,7 @@ import { DeckRow } from '@/features/strip/presentation/DeckRow';
 import { Delivery } from '@/features/strip/presentation/Delivery';
 import { PlayLink } from '@/features/strip/presentation/PlayLink';
 import { StorageNotice } from '@/features/strip/presentation/StorageNotice';
-import { anchors, sharePath } from '@/shared/config/routes';
+import { anchors, routes, sharePath } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 
 export function StripHomePage() {
@@ -91,7 +91,7 @@ export function StripHomePage() {
               ))}
             </ul>
           ) : (
-            <p className="text-ink-muted">Keep a deck from a friend to see it here.</p>
+            <p className="text-ink-muted">Decks you add or keep show up here.</p>
           )}
         </section>
         <section aria-labelledby="all-title" className="flex flex-col gap-4 border-t border-line pt-2">
@@ -128,6 +128,9 @@ export function StripHomePage() {
             ))}
           </ul>
         </section>
+        <Link to={routes.newDeck} className={buttonStyles({ variant: 'outline', className: 'self-start' })}>
+          <Icon name="plus" /> Add a deck
+        </Link>
       </Landing>
       {sending ? (
         <Delivery decks={strip.all} initial={sending} />
@@ -136,7 +139,7 @@ export function StripHomePage() {
           <h2 id="send-title" className="text-title">
             Send a deck
           </h2>
-          <p>Keep a deck from a friend to share it here.</p>
+          <p>Add a deck first, then send it from here.</p>
           <a
             href={'#' + anchors.ready}
             className={buttonStyles({ variant: 'outline', className: 'self-start' })}

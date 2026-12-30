@@ -32,13 +32,13 @@ Why: the domain stays testable without a browser, data sources can be swapped (a
 
 Features in this repo:
 
-| Feature    | Public API                                                                                                        | Notes                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `crossing` | `River`, `Landing`, `NextStop`, `lightBeacon`                                                                     | The scroll-linked courier, scenery and shared section layout.                    |
-| `strip`    | `StripHomePage`, `SavedDeckPage`, `ShareDeckPage`, `IncomingDeckPage`, `DeliveryDraftProvider`, `useEditDelivery` | Ready, local deck storage, launch links and invitations.                         |
-| `decks`    | `CardTile`, `CardRibbon`                                                                                          | Card artwork, as single tiles and as an eight-card ribbon.                       |
-| `sharing`  | `CopyLinkButton`                                                                                                  | Copies a link, with a manual fallback. Knows nothing about decks.                |
-| `landing`  | `LandingPage`                                                                                                     | The three-stop guide at `/welcome` links into the working collection and sender. |
+| Feature    | Public API                                                                                                                                       | Notes                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `crossing` | `River`, `Landing`, `NextStop`, `lightBeacon`                                                                                                    | The scroll-linked courier, scenery and shared section layout.                      |
+| `strip`    | `StripHomePage`, `NewDeckPage`, `EditDeckPage`, `SavedDeckPage`, `ShareDeckPage`, `IncomingDeckPage`, `DeliveryDraftProvider`, `useEditDelivery` | Ready, local deck storage, adding and editing decks, launch links and invitations. |
+| `decks`    | `CardTile`, `CardRibbon`                                                                                                                         | Card artwork, as single tiles and as an eight-card ribbon.                         |
+| `sharing`  | `CopyLinkButton`                                                                                                                                 | Copies a link, with a manual fallback. Knows nothing about decks.                  |
+| `landing`  | `LandingPage`                                                                                                                                    | The three-stop guide at `/welcome` links into the working collection and sender.   |
 
 ### The crossing
 
@@ -92,7 +92,12 @@ links, anyone who has the URL can see the note, including in browser history.
 
 Invitations use the current origin. A link from a loopback server only opens on
 that device. A hosted build needs an index fallback for direct visits to `/play`,
-`/deck/:slug`, `/share/:slug` and `/welcome`.
+`/deck/:slug`, `/deck/:slug/edit`, `/new`, `/share/:slug` and `/welcome`.
+
+The builder at `/new` and `/deck/:slug/edit` reads a pasted Clash Royale or Royale
+Pocket link (`domain/deckLink.ts`) or takes cards one at a time. A deck keeps its
+slug when renamed. When Supercell adds a card, add one line to
+`src/features/strip/data/catalogue.ts`; it shows initials until it has a painting.
 
 See [the artwork guide](../art/river/README.md) to repaint the scenery and cards.
 

@@ -156,6 +156,17 @@
   }
 }
 
+/* Beside the river there is room to keep Save in view, so the cards scroll in their own box. */
+@media (min-width: 56.25rem) and (min-height: 40.01rem) {
+  .card-picker {
+    max-height: 27rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    margin-inline: -0.5rem -0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* Let the list unfold under the control. Its real height still sets the
    length of the stop at the bridge, even with text zoom or added decks. */
 @media (prefers-reduced-motion: no-preference) {
