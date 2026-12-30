@@ -50,7 +50,9 @@ without changing Ready. An invitation starts at the beacon.
 
 `course.ts` maps measured section positions to the camera, the vessel's
 heading and the perspective of the channel. The optional Set sail control
-scrolls the same document. A wheel, swipe, key or tap outside the boat
+scrolls the same document. A screen of open water separates two stops, and the
+scene glides after the scroll position over a fraction of a second, so a wheel
+notch or a flick does not make it jump. A wheel, swipe, key or tap outside the boat
 interrupts it. The browser owns manual scrolling, focus and history.
 
 On a multi-stop page, each landing has a sticky stage with room for its
